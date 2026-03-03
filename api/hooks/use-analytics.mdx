@@ -1,0 +1,155 @@
+---
+title: 'useAnalytics'
+description: 'Access core analytics methods for tracking events, page views, and user identification'
+icon: 'chart-line'
+---
+
+## Overview
+
+The `useAnalytics` hook (alias for `useMentiqAnalytics`) provides access to all core analytics tracking methods. It must be used within a `MentiqAnalyticsProvider`.
+
+## Usage
+
+```tsx
+import { useAnalytics } from '@mentiq/analytics';
+
+function MyComponent() {
+  const { track, page, identify, analytics } = useAnalytics();
+
+  const handleButtonClick = () => {
+    track('button_clicked', { button_name: 'Submit' });
+  };
+
+  return <button onClick={handleButtonClick}>Submit</button>;
+}
+```
+
+## Returns
+
+<ResponseField name="track" type="function">
+  Track custom events with optional properties
+
+  **Signature:** `(event: string, properties?: EventProperties) => void`
+
+  ```tsx
+  track('purchase_completed', {
+    product_id: '123',
+    amount: 99.99,
+    currency: 'USD'
+  });
+  ```
+</ResponseField>
+
+<ResponseField name="page" type="function">
+  Track page views with optional page properties
+
+  **Signature:** `(properties?: PageProperties) => void`
+
+  ```tsx
+  page({
+    title: 'Dashboard',
+    url: '/dashboard',
+    path: '/dashboard'
+  });
+  ```
+</ResponseField>
+
+<ResponseField name="identify" type="function">
+  Identify users and update their traits
+
+  **Signature:** `(userId: string, properties?: UserProperties) => void`
+
+  ```tsx
+  identify('user-123', {
+    email: 'user@example.com',
+    name: 'John Doe',
+    plan: 'pro'
+  });
+  ```
+</ResponseField>
+
+<ResponseField name="reset" type="function">
+  Reset the analytics instance and clear user data
+
+  **Signature:** `() => void`
+
+  ```tsx
+  reset(); // Call on logout
+  ```
+</ResponseField>
+
+<ResponseField name="flush" type="async function">
+  Manually flush queued events to the server
+
+  **Signature:** `() => Promise<void>`
+
+  ```tsx
+  await flush();
+  ```
+</ResponseField>
+
+<ResponseField name="trackCustomError" type="function">
+  Track custom errors or exceptions
+
+  **Signature:** `(error: string | Error, properties?: EventProperties) => void`
+
+  ```tsx
+  trackCustomError(new Error('API request failed'), {
+    endpoint: '/api/users',
+    status: 500
+  });
+  ```
+</ResponseField>
+
+<ResponseField name="analytics" type="AnalyticsInstance">
+  Direct access to the full analytics instance with all methods and properties
+
+  Provides access to advanced methods like `getSessionId()`, `getUserId()`, `trackFeatureUsage()`, and subscription tracking.
+</ResponseField>
+
+## Type Definitions
+
+### EventProperties
+
+```typescript
+interface EventProperties {
+  [key: string]: string | number | boolean | null | undefined;
+}
+```
+
+### PageProperties
+
+```typescript
+interface PageProperties {
+  title?: string;
+  url?: string;
+  path?: string;
+  referrer?: string;
+  search?: string;
+}
+```
+
+### UserProperties
+
+```typescript
+interface UserProperties {
+  [key: string]: string | number | boolean | null | undefined;
+  subscription?: SubscriptionProperties;
+}
+```
+
+## Notes
+
+<Note>
+  This hook must be used within a `MentiqAnalyticsProvider`. It will throw an error if used outside the provider context.
+</Note>
+
+<Tip>
+  Use `useAnalytics` for basic tracking. For specialized tracking like errors, performance, or sessions, use the dedicated hooks.
+</Tip>
+
+## Related Hooks
+
+- [useErrorTracking](/api/hooks/use-error-tracking) - Track JavaScript errors and exceptions
+- [useSessionTracking](/api/hooks/use-session-tracking) - Access session data and metrics
+- [usePerformanceTracking](/api/hooks/use-performance-tracking) - Track performance metrics

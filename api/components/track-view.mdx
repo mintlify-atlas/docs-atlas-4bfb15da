@@ -1,0 +1,94 @@
+---
+title: 'TrackView'
+description: 'Component that tracks when an element becomes visible in the viewport'
+---
+
+## Overview
+
+The `TrackView` component automatically tracks when its children become visible in the viewport using the Intersection Observer API. Perfect for tracking impressions of content sections, ads, or important UI elements.
+
+## Props
+
+<ParamField path="children" type="ReactNode" required>
+  The content to render and track visibility for.
+</ParamField>
+
+<ParamField path="event" type="string" default="element_viewed">
+  The event name to track when the element becomes visible.
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Additional properties to include with the tracked event.
+</ParamField>
+
+<ParamField path="threshold" type="number" default={0.5}>
+  Percentage of element that needs to be visible to trigger tracking (0 to 1). For example, 0.5 means 50% of the element must be visible.
+</ParamField>
+
+<ParamField path="delay" type="number" default={1000}>
+  Delay in milliseconds before tracking the view event. Helps ensure the user actually saw the content rather than just scrolling past it.
+</ParamField>
+
+## Usage
+
+### Basic Usage
+
+```tsx
+import { TrackView } from '@mentiq/analytics';
+
+function ProductCard({ product }) {
+  return (
+    <TrackView
+      event="product_viewed"
+      properties={{ product_id: product.id, product_name: product.name }}
+    >
+      <div className="product-card">
+        <h3>{product.name}</h3>
+        <p>{product.description}</p>
+      </div>
+    </TrackView>
+  );
+}
+```
+
+### Custom Visibility Threshold
+
+```tsx
+<TrackView
+  event="banner_viewed"
+  threshold={0.75}  // Track when 75% visible
+  delay={2000}       // Wait 2 seconds before tracking
+  properties={{ banner_position: 'hero' }}
+>
+  <Banner />
+</TrackView>
+```
+
+### Track Content Section
+
+```tsx
+<TrackView
+  event="pricing_section_viewed"
+  properties={{ page: 'homepage' }}
+>
+  <section id="pricing">
+    <PricingTable />
+  </section>
+</TrackView>
+```
+
+## Behavior
+
+- Tracks visibility only once per component instance
+- Uses Intersection Observer for efficient visibility detection
+- Automatically cleans up observer on unmount
+- Respects both threshold and delay before tracking
+- Wraps children in a `<div>` element with a ref for observation
+
+## Use Cases
+
+- Track ad impressions
+- Measure content engagement
+- Monitor which sections users view
+- A/B test visibility of different layouts
+- Track scroll depth to specific elements

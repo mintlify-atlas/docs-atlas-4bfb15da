@@ -1,0 +1,331 @@
+---
+title: 'Session Types'
+description: 'Type definitions for session tracking and user engagement'
+---
+
+## SessionData
+
+Comprehensive session information tracked throughout a user's visit.
+
+```typescript
+export interface SessionData {
+  sessionId?: string;
+  startTime: number;
+  endTime?: number;
+  duration?: number;
+  pageViews: number;
+  clicks: number;
+  scrollDepth: number;
+  maxScrollDepth: number;
+  isActive: boolean;
+  events: string[];
+  scrollEvents?: number;
+  clickEvents?: number;
+  pageChanges?: number;
+  engagementScore?: number;
+  bounceLikelihood?: number;
+  channel?: string;
+}
+```
+
+### Properties
+
+<ResponseField name="sessionId" type="string">
+  Unique identifier for this session.
+</ResponseField>
+
+<ResponseField name="startTime" type="number" required>
+  Unix timestamp (in milliseconds) when the session started.
+</ResponseField>
+
+<ResponseField name="endTime" type="number">
+  Unix timestamp (in milliseconds) when the session ended.
+</ResponseField>
+
+<ResponseField name="duration" type="number">
+  Total duration of the session in milliseconds.
+</ResponseField>
+
+<ResponseField name="pageViews" type="number" required>
+  Number of pages viewed during this session.
+</ResponseField>
+
+<ResponseField name="clicks" type="number" required>
+  Total number of click events recorded.
+</ResponseField>
+
+<ResponseField name="scrollDepth" type="number" required>
+  Current scroll depth as a percentage (0-100).
+</ResponseField>
+
+<ResponseField name="maxScrollDepth" type="number" required>
+  Maximum scroll depth reached during the session (0-100).
+</ResponseField>
+
+<ResponseField name="isActive" type="boolean" required>
+  Whether the session is currently active.
+</ResponseField>
+
+<ResponseField name="events" type="string[]" required>
+  Array of event names that occurred during this session.
+</ResponseField>
+
+<ResponseField name="scrollEvents" type="number">
+  Count of scroll events during the session.
+</ResponseField>
+
+<ResponseField name="clickEvents" type="number">
+  Count of click events during the session.
+</ResponseField>
+
+<ResponseField name="pageChanges" type="number">
+  Number of page navigation events.
+</ResponseField>
+
+<ResponseField name="engagementScore" type="number">
+  Calculated engagement score based on user interactions (0-100).
+</ResponseField>
+
+<ResponseField name="bounceLikelihood" type="number">
+  Predicted likelihood that the user will bounce (0-100).
+</ResponseField>
+
+<ResponseField name="channel" type="string">
+  Acquisition channel (e.g., "organic", "paid", "referral", "direct").
+</ResponseField>
+
+## HeatmapData
+
+Data structure for heatmap interaction tracking.
+
+```typescript
+export interface HeatmapData {
+  x: number;
+  y: number;
+  element?: string;
+  selector?: string;
+  action: "click" | "move" | "scroll";
+  viewport: {
+    width: number;
+    height: number;
+  };
+}
+```
+
+### Properties
+
+<ResponseField name="x" type="number" required>
+  X coordinate of the interaction in pixels.
+</ResponseField>
+
+<ResponseField name="y" type="number" required>
+  Y coordinate of the interaction in pixels.
+</ResponseField>
+
+<ResponseField name="element" type="string">
+  HTML element tag name where the interaction occurred.
+</ResponseField>
+
+<ResponseField name="selector" type="string">
+  CSS selector for the element.
+</ResponseField>
+
+<ResponseField name="action" type="string" required>
+  Type of interaction. Possible values: `click`, `move`, `scroll`.
+</ResponseField>
+
+<ResponseField name="viewport" type="object" required>
+  Viewport dimensions:
+  - `width` (number): Viewport width in pixels
+  - `height` (number): Viewport height in pixels
+</ResponseField>
+
+## PerformanceData
+
+Web performance metrics based on browser performance APIs.
+
+```typescript
+export interface PerformanceData {
+  loadTime?: number;
+  domReady?: number;
+  firstPaint?: number;
+  firstContentfulPaint?: number;
+  largestContentfulPaint?: number;
+  firstInputDelay?: number;
+  cumulativeLayoutShift?: number;
+  timeToInteractive?: number;
+}
+```
+
+### Properties
+
+<ResponseField name="loadTime" type="number">
+  Total page load time in milliseconds.
+</ResponseField>
+
+<ResponseField name="domReady" type="number">
+  Time until DOM is ready in milliseconds.
+</ResponseField>
+
+<ResponseField name="firstPaint" type="number">
+  First Paint (FP) metric in milliseconds.
+</ResponseField>
+
+<ResponseField name="firstContentfulPaint" type="number">
+  First Contentful Paint (FCP) metric in milliseconds.
+</ResponseField>
+
+<ResponseField name="largestContentfulPaint" type="number">
+  Largest Contentful Paint (LCP) metric in milliseconds.
+</ResponseField>
+
+<ResponseField name="firstInputDelay" type="number">
+  First Input Delay (FID) metric in milliseconds.
+</ResponseField>
+
+<ResponseField name="cumulativeLayoutShift" type="number">
+  Cumulative Layout Shift (CLS) score.
+</ResponseField>
+
+<ResponseField name="timeToInteractive" type="number">
+  Time to Interactive (TTI) metric in milliseconds.
+</ResponseField>
+
+## ErrorData
+
+Information about JavaScript errors and exceptions.
+
+```typescript
+export interface ErrorData {
+  message: string;
+  stack?: string;
+  filename?: string;
+  lineno?: number;
+  colno?: number;
+  type: "javascript" | "unhandledrejection" | "network" | "custom";
+}
+```
+
+### Properties
+
+<ResponseField name="message" type="string" required>
+  Error message text.
+</ResponseField>
+
+<ResponseField name="stack" type="string">
+  Stack trace of the error.
+</ResponseField>
+
+<ResponseField name="filename" type="string">
+  File where the error occurred.
+</ResponseField>
+
+<ResponseField name="lineno" type="number">
+  Line number where the error occurred.
+</ResponseField>
+
+<ResponseField name="colno" type="number">
+  Column number where the error occurred.
+</ResponseField>
+
+<ResponseField name="type" type="string" required>
+  Error type. Possible values: `javascript`, `unhandledrejection`, `network`, `custom`.
+</ResponseField>
+
+## FunnelState
+
+State information for funnel tracking.
+
+```typescript
+export interface FunnelState {
+  funnelName: string;
+  currentStep: number;
+  startTime: number;
+  steps: FunnelStep[];
+  isActive: boolean;
+}
+```
+
+### Properties
+
+<ResponseField name="funnelName" type="string" required>
+  Name of the funnel being tracked.
+</ResponseField>
+
+<ResponseField name="currentStep" type="number" required>
+  Index of the current step in the funnel (0-based).
+</ResponseField>
+
+<ResponseField name="startTime" type="number" required>
+  Unix timestamp when the funnel was started.
+</ResponseField>
+
+<ResponseField name="steps" type="FunnelStep[]" required>
+  Array of completed funnel steps.
+</ResponseField>
+
+<ResponseField name="isActive" type="boolean" required>
+  Whether the funnel is currently active.
+</ResponseField>
+
+## FunnelStep
+
+Information about a single step in a funnel.
+
+```typescript
+export interface FunnelStep {
+  stepName: string;
+  stepIndex: number;
+  timestamp: number;
+  timeInFunnel: number;
+  properties?: EventProperties;
+}
+```
+
+### Properties
+
+<ResponseField name="stepName" type="string" required>
+  Name of the funnel step.
+</ResponseField>
+
+<ResponseField name="stepIndex" type="number" required>
+  Index of this step in the funnel (0-based).
+</ResponseField>
+
+<ResponseField name="timestamp" type="number" required>
+  Unix timestamp when this step was completed.
+</ResponseField>
+
+<ResponseField name="timeInFunnel" type="number" required>
+  Time spent in the funnel up to this step in milliseconds.
+</ResponseField>
+
+<ResponseField name="properties" type="EventProperties">
+  Additional properties associated with this step.
+</ResponseField>
+
+## QueuedEvent
+
+Internal structure for events waiting to be sent.
+
+```typescript
+export interface QueuedEvent {
+  event: AnalyticsEvent;
+  retries: number;
+  timestamp: number;
+}
+```
+
+### Properties
+
+<ResponseField name="event" type="AnalyticsEvent" required>
+  The analytics event to be sent.
+</ResponseField>
+
+<ResponseField name="retries" type="number" required>
+  Number of retry attempts made for this event.
+</ResponseField>
+
+<ResponseField name="timestamp" type="number" required>
+  Unix timestamp when the event was queued.
+</ResponseField>

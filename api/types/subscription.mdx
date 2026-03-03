@@ -1,0 +1,402 @@
+---
+title: 'Subscription Types'
+description: 'Type definitions for subscription and payment tracking'
+---
+
+## SubscriptionProperties
+
+Comprehensive subscription data for tracking user subscription lifecycle.
+
+```typescript
+export interface SubscriptionProperties {
+  // Status & Plan
+  status: "active" | "trialing" | "past_due" | "canceled" | "paused" | "incomplete" | "incomplete_expired" | "unpaid";
+  plan_id?: string;
+  plan_name?: string;
+  plan_tier?: string;
+
+  // Pricing (in cents)
+  mrr?: number;
+  arr?: number;
+  ltv?: number;
+  currency?: string;
+
+  // Billing Cycle
+  billing_interval?: "day" | "week" | "month" | "year";
+  billing_cycle_anchor?: string;
+  current_period_start?: string;
+  current_period_end?: string;
+
+  // Trial
+  trial_start?: string;
+  trial_end?: string;
+  is_trial?: boolean;
+
+  // Payment (PCI-safe - last 4 digits only)
+  payment_method_type?: string;
+  payment_method_last4?: string;
+  payment_method_brand?: string;
+
+  // Cancellation
+  cancel_at_period_end?: boolean;
+  canceled_at?: string;
+  cancellation_reason?: string;
+
+  // Provider Info
+  provider?: "stripe" | "paddle" | "chargebee" | "manual" | string;
+  provider_customer_id?: string;
+  provider_subscription_id?: string;
+
+  // Metadata
+  created_at?: string;
+  updated_at?: string;
+
+  // Custom fields
+  [key: string]: string | number | boolean | null | undefined;
+}
+```
+
+### Status & Plan Properties
+
+<ResponseField name="status" type="string" required>
+  Current subscription status. Possible values:
+  - `active`: Subscription is active and paid
+  - `trialing`: In trial period
+  - `past_due`: Payment failed but subscription still active
+  - `canceled`: Subscription has been canceled
+  - `paused`: Subscription is temporarily paused
+  - `incomplete`: Initial payment pending
+  - `incomplete_expired`: Initial payment failed
+  - `unpaid`: Subscription unpaid and inactive
+</ResponseField>
+
+<ResponseField name="plan_id" type="string">
+  Unique identifier for the subscription plan.
+</ResponseField>
+
+<ResponseField name="plan_name" type="string">
+  Human-readable name of the subscription plan.
+</ResponseField>
+
+<ResponseField name="plan_tier" type="string">
+  Tier level of the plan (e.g., "free", "starter", "pro", "enterprise").
+</ResponseField>
+
+### Pricing Properties
+
+<ResponseField name="mrr" type="number">
+  Monthly Recurring Revenue in cents.
+</ResponseField>
+
+<ResponseField name="arr" type="number">
+  Annual Recurring Revenue in cents.
+</ResponseField>
+
+<ResponseField name="ltv" type="number">
+  Customer Lifetime Value in cents.
+</ResponseField>
+
+<ResponseField name="currency" type="string">
+  Currency code (e.g., "usd", "eur", "gbp").
+</ResponseField>
+
+### Billing Cycle Properties
+
+<ResponseField name="billing_interval" type="string">
+  Billing frequency. Possible values: `day`, `week`, `month`, `year`.
+</ResponseField>
+
+<ResponseField name="billing_cycle_anchor" type="string">
+  ISO 8601 date string for when the billing cycle is anchored.
+</ResponseField>
+
+<ResponseField name="current_period_start" type="string">
+  ISO 8601 date string for the start of the current billing period.
+</ResponseField>
+
+<ResponseField name="current_period_end" type="string">
+  ISO 8601 date string for the end of the current billing period.
+</ResponseField>
+
+### Trial Properties
+
+<ResponseField name="trial_start" type="string">
+  ISO 8601 date string for when the trial period started.
+</ResponseField>
+
+<ResponseField name="trial_end" type="string">
+  ISO 8601 date string for when the trial period ends.
+</ResponseField>
+
+<ResponseField name="is_trial" type="boolean">
+  Whether the subscription is currently in a trial period.
+</ResponseField>
+
+### Payment Properties
+
+<ResponseField name="payment_method_type" type="string">
+  Type of payment method (e.g., "card", "bank_account", "paypal"). PCI-compliant - no sensitive data stored.
+</ResponseField>
+
+<ResponseField name="payment_method_last4" type="string">
+  Last 4 digits of the payment method (PCI-safe).
+</ResponseField>
+
+<ResponseField name="payment_method_brand" type="string">
+  Brand of the payment method (e.g., "visa", "mastercard", "amex").
+</ResponseField>
+
+### Cancellation Properties
+
+<ResponseField name="cancel_at_period_end" type="boolean">
+  Whether the subscription will cancel at the end of the current period.
+</ResponseField>
+
+<ResponseField name="canceled_at" type="string">
+  ISO 8601 date string for when the subscription was canceled.
+</ResponseField>
+
+<ResponseField name="cancellation_reason" type="string">
+  Reason provided for cancellation.
+</ResponseField>
+
+### Provider Properties
+
+<ResponseField name="provider" type="string">
+  Payment provider name. Common values: `stripe`, `paddle`, `chargebee`, `manual`, or custom provider name.
+</ResponseField>
+
+<ResponseField name="provider_customer_id" type="string">
+  Customer ID in the payment provider's system.
+</ResponseField>
+
+<ResponseField name="provider_subscription_id" type="string">
+  Subscription ID in the payment provider's system.
+</ResponseField>
+
+### Metadata Properties
+
+<ResponseField name="created_at" type="string">
+  ISO 8601 date string for when the subscription was created.
+</ResponseField>
+
+<ResponseField name="updated_at" type="string">
+  ISO 8601 date string for when the subscription was last updated.
+</ResponseField>
+
+<ResponseField name="[key: string]" type="string | number | boolean | null | undefined">
+  Additional custom fields for provider-specific or custom subscription data.
+</ResponseField>
+
+## ChurnRiskMetrics
+
+Predictive analytics for customer churn risk assessment.
+
+```typescript
+export interface ChurnRiskMetrics {
+  risk_score: number;
+  risk_category: "low" | "medium" | "high" | "critical";
+  factors: {
+    engagement_score?: number;
+    days_since_last_active?: number;
+    feature_adoption_rate?: number;
+    support_tickets?: number;
+    negative_feedback_count?: number;
+    payment_failures?: number;
+  };
+  predicted_churn_date?: string;
+  intervention_recommended?: boolean;
+}
+```
+
+### Properties
+
+<ResponseField name="risk_score" type="number" required>
+  Churn risk score from 0-100, where higher values indicate greater risk.
+</ResponseField>
+
+<ResponseField name="risk_category" type="string" required>
+  Risk category classification. Possible values: `low`, `medium`, `high`, `critical`.
+</ResponseField>
+
+<ResponseField name="factors" type="object" required>
+  Contributing factors to the churn risk score:
+  
+  - `engagement_score` (number): User engagement score (0-100)
+  - `days_since_last_active` (number): Days since user was last active
+  - `feature_adoption_rate` (number): Percentage of features adopted (0-100)
+  - `support_tickets` (number): Number of support tickets filed
+  - `negative_feedback_count` (number): Count of negative feedback submissions
+  - `payment_failures` (number): Number of failed payment attempts
+</ResponseField>
+
+<ResponseField name="predicted_churn_date" type="string">
+  ISO 8601 date string for the predicted churn date.
+</ResponseField>
+
+<ResponseField name="intervention_recommended" type="boolean">
+  Whether intervention is recommended to prevent churn.
+</ResponseField>
+
+## Experiment
+
+A/B test experiment configuration.
+
+```typescript
+export interface Experiment {
+  id: string;
+  name: string;
+  description?: string;
+  key: string;
+  status: "DRAFT" | "RUNNING" | "PAUSED" | "COMPLETED" | "ARCHIVED";
+  trafficSplit: number;
+  startDate?: string;
+  endDate?: string;
+  createdAt: string;
+  updatedAt: string;
+  variants: Variant[];
+}
+```
+
+### Properties
+
+<ResponseField name="id" type="string" required>
+  Unique identifier for the experiment.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Human-readable name of the experiment.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Detailed description of the experiment's purpose.
+</ResponseField>
+
+<ResponseField name="key" type="string" required>
+  Unique key used to reference the experiment in code.
+</ResponseField>
+
+<ResponseField name="status" type="string" required>
+  Current status of the experiment. Possible values: `DRAFT`, `RUNNING`, `PAUSED`, `COMPLETED`, `ARCHIVED`.
+</ResponseField>
+
+<ResponseField name="trafficSplit" type="number" required>
+  Percentage of traffic allocated to this experiment (0-100).
+</ResponseField>
+
+<ResponseField name="startDate" type="string">
+  ISO 8601 date string for when the experiment starts.
+</ResponseField>
+
+<ResponseField name="endDate" type="string">
+  ISO 8601 date string for when the experiment ends.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string" required>
+  ISO 8601 date string for when the experiment was created.
+</ResponseField>
+
+<ResponseField name="updatedAt" type="string" required>
+  ISO 8601 date string for when the experiment was last updated.
+</ResponseField>
+
+<ResponseField name="variants" type="Variant[]" required>
+  Array of variants in this experiment.
+</ResponseField>
+
+## Variant
+
+A variant within an A/B test experiment.
+
+```typescript
+export interface Variant {
+  id: string;
+  name: string;
+  key: string;
+  description?: string;
+  isControl: boolean;
+  trafficSplit: number;
+  createdAt: string;
+  updatedAt: string;
+}
+```
+
+### Properties
+
+<ResponseField name="id" type="string" required>
+  Unique identifier for the variant.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Human-readable name of the variant.
+</ResponseField>
+
+<ResponseField name="key" type="string" required>
+  Unique key used to reference the variant in code.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Description of what this variant represents.
+</ResponseField>
+
+<ResponseField name="isControl" type="boolean" required>
+  Whether this variant is the control group.
+</ResponseField>
+
+<ResponseField name="trafficSplit" type="number" required>
+  Percentage of traffic allocated to this variant (0-100).
+</ResponseField>
+
+<ResponseField name="createdAt" type="string" required>
+  ISO 8601 date string for when the variant was created.
+</ResponseField>
+
+<ResponseField name="updatedAt" type="string" required>
+  ISO 8601 date string for when the variant was last updated.
+</ResponseField>
+
+## ExperimentAssignment
+
+User's assignment to an experiment variant.
+
+```typescript
+export interface ExperimentAssignment {
+  experimentId: string;
+  variantId: string;
+  variantKey: string;
+  variantName: string;
+  isControl: boolean;
+  assignedAt: string;
+  experiment?: Experiment;
+}
+```
+
+### Properties
+
+<ResponseField name="experimentId" type="string" required>
+  ID of the experiment the user is assigned to.
+</ResponseField>
+
+<ResponseField name="variantId" type="string" required>
+  ID of the assigned variant.
+</ResponseField>
+
+<ResponseField name="variantKey" type="string" required>
+  Key of the assigned variant.
+</ResponseField>
+
+<ResponseField name="variantName" type="string" required>
+  Name of the assigned variant.
+</ResponseField>
+
+<ResponseField name="isControl" type="boolean" required>
+  Whether the assigned variant is the control group.
+</ResponseField>
+
+<ResponseField name="assignedAt" type="string" required>
+  ISO 8601 date string for when the assignment was made.
+</ResponseField>
+
+<ResponseField name="experiment" type="Experiment">
+  Full experiment details (optional).
+</ResponseField>

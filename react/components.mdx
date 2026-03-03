@@ -1,0 +1,455 @@
+---
+title: 'Components'
+description: 'Pre-built React components for declarative analytics tracking'
+icon: 'cube'
+---
+
+## TrackView
+
+Automatically track when an element becomes visible in the viewport using Intersection Observer.
+
+### Props
+
+<ParamField path="event" type="string" default="element_viewed">
+  Event name to track
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Additional properties to include with the event
+</ParamField>
+
+<ParamField path="children" type="ReactNode" required>
+  Content to render and track
+</ParamField>
+
+<ParamField path="threshold" type="number" default={0.5}>
+  Percentage of element that needs to be visible (0-1)
+</ParamField>
+
+<ParamField path="delay" type="number" default={1000}>
+  Delay in milliseconds before tracking
+</ParamField>
+
+### Usage
+
+```tsx
+import { TrackView } from '@mentiq/analytics-react';
+
+function ProductShowcase() {
+  return (
+    <TrackView
+      event="product_viewed"
+      properties={{ product_id: '123', category: 'electronics' }}
+      threshold={0.8}
+      delay={2000}
+    >
+      <div className="product">
+        <h2>Product Name</h2>
+        <p>Product details...</p>
+      </div>
+    </TrackView>
+  );
+}
+```
+
+## TrackClick
+
+Track click events on wrapped elements.
+
+### Props
+
+<ParamField path="event" type="string" default="click">
+  Event name to track
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Additional properties to include with the event
+</ParamField>
+
+<ParamField path="children" type="ReactNode" required>
+  Content to render and track clicks on
+</ParamField>
+
+<ParamField path="element" type="string">
+  Element identifier for the tracked element
+</ParamField>
+
+### Usage
+
+```tsx
+import { TrackClick } from '@mentiq/analytics-react';
+
+function CallToAction() {
+  return (
+    <TrackClick
+      element="cta_button"
+      properties={{ location: 'hero', campaign: 'summer_sale' }}
+    >
+      <button className="cta-button">
+        Get Started
+      </button>
+    </TrackClick>
+  );
+}
+```
+
+<Note>
+  Automatically captures click coordinates and target element information.
+</Note>
+
+## TrackForm
+
+Track form submissions and field changes.
+
+### Props
+
+<ParamField path="formName" type="string" required>
+  Unique identifier for the form
+</ParamField>
+
+<ParamField path="children" type="ReactNode" required>
+  Form content
+</ParamField>
+
+<ParamField path="trackSubmit" type="boolean" default={true}>
+  Whether to track form submissions
+</ParamField>
+
+<ParamField path="trackFieldChanges" type="boolean" default={false}>
+  Whether to track individual field changes
+</ParamField>
+
+### Usage
+
+<Tabs>
+  <Tab title="Basic Form Tracking">
+    ```tsx
+    import { TrackForm } from '@mentiq/analytics-react';
+
+    function ContactForm() {
+      return (
+        <TrackForm formName="contact_form">
+          <input name="name" placeholder="Name" />
+          <input name="email" type="email" placeholder="Email" />
+          <textarea name="message" placeholder="Message" />
+          <button type="submit">Send</button>
+        </TrackForm>
+      );
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Track Field Changes">
+    ```tsx
+    import { TrackForm } from '@mentiq/analytics-react';
+
+    function SignupForm() {
+      return (
+        <TrackForm
+          formName="signup_form"
+          trackSubmit={true}
+          trackFieldChanges={true}
+        >
+          <input name="username" placeholder="Username" />
+          <input name="email" type="email" placeholder="Email" />
+          <input name="password" type="password" placeholder="Password" />
+          <button type="submit">Sign Up</button>
+        </TrackForm>
+      );
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## TrackScroll
+
+Track scroll depth milestones.
+
+### Props
+
+<ParamField path="children" type="ReactNode" required>
+  Content to render
+</ParamField>
+
+<ParamField path="milestones" type="number[]" default={[25, 50, 75, 100]}>
+  Scroll depth percentages to track
+</ParamField>
+
+### Usage
+
+```tsx
+import { TrackScroll } from '@mentiq/analytics-react';
+
+function BlogPost() {
+  return (
+    <TrackScroll milestones={[10, 25, 50, 75, 90, 100]}>
+      <article>
+        <h1>Blog Post Title</h1>
+        <p>Long content...</p>
+      </article>
+    </TrackScroll>
+  );
+}
+```
+
+## TrackTime
+
+Track time spent on page at specific intervals.
+
+### Props
+
+<ParamField path="children" type="ReactNode" required>
+  Content to render
+</ParamField>
+
+<ParamField path="event" type="string" default="time_on_page">
+  Event name to track
+</ParamField>
+
+<ParamField path="intervals" type="number[]" default={[30, 60, 120, 300]}>
+  Time intervals in seconds to track
+</ParamField>
+
+### Usage
+
+```tsx
+import { TrackTime } from '@mentiq/analytics-react';
+
+function VideoPage() {
+  return (
+    <TrackTime
+      event="video_page_time"
+      intervals={[15, 30, 60, 120, 300]}
+    >
+      <div>
+        <h1>Video Tutorial</h1>
+        <video src="tutorial.mp4" />
+      </div>
+    </TrackTime>
+  );
+}
+```
+
+<Note>
+  Automatically tracks final time on page when component unmounts.
+</Note>
+
+## AnalyticsErrorBoundary
+
+Error boundary that automatically tracks React errors.
+
+### Props
+
+<ParamField path="children" type="ReactNode" required>
+  Components to monitor for errors
+</ParamField>
+
+<ParamField path="fallback" type="ReactNode">
+  Component to display when an error occurs
+</ParamField>
+
+<ParamField path="onError" type="(error: Error, errorInfo: React.ErrorInfo) => void">
+  Custom error handler callback
+</ParamField>
+
+### Usage
+
+```tsx
+import { AnalyticsErrorBoundary } from '@mentiq/analytics-react';
+
+function App() {
+  return (
+    <AnalyticsErrorBoundary
+      fallback={<div>Something went wrong. Please refresh.</div>}
+      onError={(error, errorInfo) => {
+        console.error('React error:', error, errorInfo);
+      }}
+    >
+      <YourApp />
+    </AnalyticsErrorBoundary>
+  );
+}
+```
+
+## PerformanceMonitor
+
+Monitor and track component render performance.
+
+### Props
+
+<ParamField path="children" type="ReactNode" required>
+  Components to monitor
+</ParamField>
+
+<ParamField path="measureRender" type="boolean" default={true}>
+  Whether to measure render performance
+</ParamField>
+
+<ParamField path="componentName" type="string" default="unknown">
+  Name to identify the component in analytics
+</ParamField>
+
+### Usage
+
+```tsx
+import { PerformanceMonitor } from '@mentiq/analytics-react';
+
+function Dashboard() {
+  return (
+    <PerformanceMonitor
+      measureRender={true}
+      componentName="dashboard"
+    >
+      <div>
+        {/* Complex dashboard content */}
+      </div>
+    </PerformanceMonitor>
+  );
+}
+```
+
+## HeatmapTracker
+
+Track user interactions for heatmap visualization.
+
+### Props
+
+<ParamField path="children" type="ReactNode" required>
+  Content to track
+</ParamField>
+
+<ParamField path="trackClicks" type="boolean" default={true}>
+  Track click positions
+</ParamField>
+
+<ParamField path="trackHovers" type="boolean" default={false}>
+  Track hover events
+</ParamField>
+
+<ParamField path="trackScrolls" type="boolean" default={false}>
+  Track scroll events
+</ParamField>
+
+<ParamField path="element" type="string" default="heatmap-element">
+  Element identifier
+</ParamField>
+
+### Usage
+
+```tsx
+import { HeatmapTracker } from '@mentiq/analytics-react';
+
+function ProductPage() {
+  return (
+    <HeatmapTracker
+      element="product_page"
+      trackClicks={true}
+      trackHovers={true}
+      trackScrolls={false}
+    >
+      <div className="product-details">
+        <img src="product.jpg" />
+        <h1>Product Name</h1>
+        <p>Description...</p>
+      </div>
+    </HeatmapTracker>
+  );
+}
+```
+
+<Note>
+  Captures exact pixel coordinates relative to both the element and the page.
+</Note>
+
+## SessionMonitor
+
+Monitor session activity and track inactivity periods.
+
+### Props
+
+<ParamField path="children" type="ReactNode" required>
+  Content to render
+</ParamField>
+
+<ParamField path="trackInactivity" type="boolean" default={true}>
+  Whether to track user inactivity
+</ParamField>
+
+<ParamField path="inactivityThreshold" type="number" default={60000}>
+  Inactivity threshold in milliseconds (default: 1 minute)
+</ParamField>
+
+### Usage
+
+```tsx
+import { SessionMonitor } from '@mentiq/analytics-react';
+
+function App() {
+  return (
+    <SessionMonitor
+      trackInactivity={true}
+      inactivityThreshold={120000} // 2 minutes
+    >
+      <YourApp />
+    </SessionMonitor>
+  );
+}
+```
+
+## withTracking
+
+Higher-Order Component for automatic component view tracking.
+
+### Signature
+
+```typescript
+function withTracking<P extends object>(
+  WrappedComponent: React.ComponentType<P>,
+  componentName: string,
+  trackProps?: (props: P) => EventProperties
+): React.ComponentType<P>
+```
+
+### Usage
+
+<Tabs>
+  <Tab title="Basic Usage">
+    ```tsx
+    import { withTracking } from '@mentiq/analytics-react';
+
+    function ProductCard({ product }) {
+      return (
+        <div>
+          <h3>{product.name}</h3>
+          <p>{product.price}</p>
+        </div>
+      );
+    }
+
+    export default withTracking(ProductCard, 'product_card');
+    ```
+  </Tab>
+  
+  <Tab title="Track Props">
+    ```tsx
+    import { withTracking } from '@mentiq/analytics-react';
+
+    function UserProfile({ user }) {
+      return <div>Profile for {user.name}</div>;
+    }
+
+    export default withTracking(
+      UserProfile,
+      'user_profile',
+      (props) => ({
+        user_id: props.user.id,
+        user_tier: props.user.tier,
+      })
+    );
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  All tracking components are designed to be SSR-safe and will only initialize tracking on the client side.
+</Note>

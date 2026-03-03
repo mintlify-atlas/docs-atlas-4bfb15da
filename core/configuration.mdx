@@ -1,0 +1,248 @@
+---
+title: Configuration
+description: Configure the MentiQ Analytics SDK with custom settings for your application
+icon: gear
+---
+
+## Overview
+
+The MentiQ Analytics SDK is initialized with an `AnalyticsConfig` object that controls its behavior, tracking features, and performance characteristics.
+
+## Basic Configuration
+
+```typescript
+import { Analytics } from '@mentiq/analytics';
+
+const analytics = new Analytics({
+  apiKey: 'your-api-key',
+  projectId: 'your-project-id',
+});
+```
+
+## Configuration Options
+
+### Required Parameters
+
+<ParamField path="apiKey" type="string" required>
+  Your MentiQ API key for authentication
+</ParamField>
+
+<ParamField path="projectId" type="string" required>
+  Your MentiQ project identifier
+</ParamField>
+
+### Endpoint Configuration
+
+<ParamField path="endpoint" type="string" default="https://api.mentiq.io">
+  Custom API endpoint URL for self-hosted or regional deployments
+</ParamField>
+
+### User Identification
+
+<ParamField path="userId" type="string">
+  Initial user ID to set on initialization. Can also be set later using `identify()`
+</ParamField>
+
+### Session Management
+
+<ParamField path="sessionTimeout" type="number" default="1800000">
+  Session timeout in milliseconds. Default is 30 minutes (30 * 60 * 1000)
+</ParamField>
+
+### Event Batching
+
+<ParamField path="batchSize" type="number" default="20">
+  Number of events to batch before automatic flush
+</ParamField>
+
+<ParamField path="flushInterval" type="number" default="10000">
+  Interval in milliseconds to automatically flush events. Default is 10 seconds
+</ParamField>
+
+<ParamField path="maxQueueSize" type="number" default="1000">
+  Maximum number of events to queue before dropping oldest events
+</ParamField>
+
+### Retry Configuration
+
+<ParamField path="retryAttempts" type="number" default="3">
+  Number of times to retry failed event sends
+</ParamField>
+
+<ParamField path="retryDelay" type="number" default="1000">
+  Initial delay in milliseconds before retry (uses exponential backoff)
+</ParamField>
+
+### Automatic Tracking
+
+<ParamField path="enableAutoPageTracking" type="boolean" default="true">
+  Automatically track page views, including SPA navigation (pushState/replaceState)
+</ParamField>
+
+<ParamField path="enablePerformanceTracking" type="boolean" default="false">
+  Automatically track page performance metrics (load time, FCP, LCP, etc.)
+</ParamField>
+
+<ParamField path="enableHeatmapTracking" type="boolean" default="false">
+  Enable heatmap tracking for clicks, mouse movements, and scrolls
+</ParamField>
+
+<ParamField path="enableSessionRecording" type="boolean" default="false">
+  Enable session recording functionality
+</ParamField>
+
+<ParamField path="enableErrorTracking" type="boolean" default="false">
+  Automatically track JavaScript errors and unhandled promise rejections
+</ParamField>
+
+### A/B Testing
+
+<ParamField path="enableABTesting" type="boolean" default="false">
+  Enable A/B testing features
+</ParamField>
+
+<ParamField path="abTestConfig" type="ABTestConfig">
+  Additional A/B testing configuration options
+</ParamField>
+
+### Debugging
+
+<ParamField path="debug" type="boolean" default="false">
+  Enable debug logging to console
+</ParamField>
+
+## Advanced Configuration Examples
+
+### Full-Featured Setup
+
+```typescript
+const analytics = new Analytics({
+  apiKey: 'your-api-key',
+  projectId: 'your-project-id',
+  endpoint: 'https://api.mentiq.io',
+  debug: true,
+  
+  // User identification
+  userId: 'user-123',
+  
+  // Session management
+  sessionTimeout: 30 * 60 * 1000, // 30 minutes
+  
+  // Event batching
+  batchSize: 20,
+  flushInterval: 10000, // 10 seconds
+  maxQueueSize: 1000,
+  
+  // Retry configuration
+  retryAttempts: 3,
+  retryDelay: 1000,
+  
+  // Automatic tracking
+  enableAutoPageTracking: true,
+  enablePerformanceTracking: true,
+  enableHeatmapTracking: true,
+  enableSessionRecording: false,
+  enableErrorTracking: true,
+  
+  // A/B Testing
+  enableABTesting: true,
+  abTestConfig: {
+    enableABTesting: true,
+    assignmentCacheTTL: 5 * 60 * 1000, // 5 minutes
+    autoTrackExposures: true,
+  },
+});
+```
+
+### Minimal Configuration
+
+```typescript
+const analytics = new Analytics({
+  apiKey: 'your-api-key',
+  projectId: 'your-project-id',
+});
+```
+
+### Performance-Optimized Configuration
+
+```typescript
+const analytics = new Analytics({
+  apiKey: 'your-api-key',
+  projectId: 'your-project-id',
+  
+  // Larger batches, less frequent flushes
+  batchSize: 50,
+  flushInterval: 30000, // 30 seconds
+  
+  // Disable resource-intensive features
+  enableHeatmapTracking: false,
+  enableSessionRecording: false,
+  enablePerformanceTracking: false,
+});
+```
+
+### Development Configuration
+
+```typescript
+const analytics = new Analytics({
+  apiKey: 'dev-api-key',
+  projectId: 'dev-project',
+  debug: true,
+  
+  // Smaller batches for faster feedback
+  batchSize: 5,
+  flushInterval: 2000, // 2 seconds
+  
+  // Enable all tracking for testing
+  enableAutoPageTracking: true,
+  enablePerformanceTracking: true,
+  enableHeatmapTracking: true,
+  enableErrorTracking: true,
+});
+```
+
+## Accessing Configuration
+
+You can access the current configuration using the `config` property:
+
+```typescript
+const apiKey = analytics.config.apiKey;
+const debug = analytics.config.debug;
+```
+
+## Runtime Updates
+
+Most configuration options are set at initialization and cannot be changed at runtime. To change configuration, create a new Analytics instance:
+
+```typescript
+// Destroy old instance
+analytics.destroy();
+
+// Create new instance with updated config
+const analytics = new Analytics({
+  apiKey: 'your-api-key',
+  projectId: 'your-project-id',
+  debug: false, // Updated configuration
+});
+```
+
+## Best Practices
+
+<Tip>
+  Use environment variables for sensitive configuration like API keys:
+  
+  ```typescript
+  const analytics = new Analytics({
+    apiKey: process.env.MENTIQ_API_KEY,
+    projectId: process.env.MENTIQ_PROJECT_ID,
+  });
+  ```
+</Tip>
+
+<Warning>
+  Be cautious with `enableHeatmapTracking` and `enableSessionRecording` as they can generate large amounts of data and impact performance.
+</Warning>
+
+<Note>
+  Enable `debug` mode during development to see detailed logs of SDK operations.
+</Note>

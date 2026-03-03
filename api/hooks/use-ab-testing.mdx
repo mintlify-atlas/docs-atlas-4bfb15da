@@ -1,0 +1,442 @@
+---
+title: 'useABTesting'
+description: 'Run A/B tests and feature experiments with variant assignment and conversion tracking'
+icon: 'flask'
+---
+
+## Overview
+
+MentiQ Analytics provides multiple hooks for A/B testing and experimentation. The main hooks are:
+
+- **`useABTesting()`** - Get the A/B testing service instance
+- **`useExperiment()`** - Get variant assignment for a specific experiment
+- **`useVariant()`** - Check if a specific variant is enabled
+- **`useVariantValue()`** - Get a value based on variant assignment
+- **`useActiveExperiments()`** - Get all active experiments
+
+## useExperiment
+
+Get the assigned variant for a specific experiment.
+
+### Usage
+
+```tsx
+import { useExperiment } from '@mentiq/analytics';
+
+function PricingPage() {
+  const { variantKey, trackConversion, loading } = useExperiment('pricing_test');
+
+  if (loading) return <div>Loading...</div>;
+
+  const handlePurchase = () => {
+    trackConversion('purchase', 99.99, { plan: 'pro' });
+  };
+
+  return (
+    <div>
+      {variantKey === 'variant_a' && <PricingTableA />}
+      {variantKey === 'variant_b' && <PricingTableB />}
+      <button onClick={handlePurchase}>Buy Now</button>
+    </div>
+  );
+}
+```
+
+### Parameters
+
+<ParamField path="experimentKey" type="string" required>
+  Unique key for the experiment
+</ParamField>
+
+<ParamField path="options" type="AssignmentOptions">
+  Optional configuration for variant assignment
+
+  <ParamField path="options.userId" type="string">
+    Override user ID for assignment
+  </ParamField>
+
+  <ParamField path="options.anonymousId" type="string">
+    Override anonymous ID for assignment
+  </ParamField>
+
+  <ParamField path="options.forceRefresh" type="boolean">
+    Ignore cache and fetch fresh assignment from server
+  </ParamField>
+</ParamField>
+
+### Returns
+
+<ResponseField name="loading" type="boolean">
+  Whether the experiment assignment is being fetched
+</ResponseField>
+
+<ResponseField name="error" type="Error | null">
+  Error object if assignment failed, otherwise `null`
+</ResponseField>
+
+<ResponseField name="assignment" type="ExperimentAssignment | null">
+  Full assignment object with experiment and variant details
+
+  ```typescript
+  {
+    experimentId: string;
+    variantId: string;
+    variantKey: string;
+    variantName: string;
+    isControl: boolean;
+    assignedAt: string;
+    experiment?: Experiment;
+  }
+  ```
+</ResponseField>
+
+<ResponseField name="variantKey" type="string | undefined">
+  The key of the assigned variant (e.g., "control", "variant_a")
+</ResponseField>
+
+<ResponseField name="trackConversion" type="function">
+  Track a conversion event for this experiment
+
+  **Signature:** `(eventName: string, eventValue?: number, properties?: EventProperties) => void`
+
+  ```tsx
+  trackConversion('signup', undefined, { plan: 'free' });
+  trackConversion('purchase', 99.99, { currency: 'USD' });
+  ```
+</ResponseField>
+
+## useVariant
+
+Check if a specific variant is enabled for an experiment.
+
+### Usage
+
+```tsx
+import { useVariant } from '@mentiq/analytics';
+
+function FeatureFlag() {
+  const { isEnabled, loading } = useVariant('new_feature_test', 'variant_new');
+
+  if (loading) return null;
+
+  return (
+    <div>
+      {isEnabled && <NewFeature />}
+      {!isEnabled && <OldFeature />}
+    </div>
+  );
+}
+```
+
+### Parameters
+
+<ParamField path="experimentKey" type="string" required>
+  Unique key for the experiment
+</ParamField>
+
+<ParamField path="variantKey" type="string" required>
+  Key of the variant to check
+</ParamField>
+
+### Returns
+
+<ResponseField name="isEnabled" type="boolean">
+  Whether the specified variant is the assigned variant
+</ResponseField>
+
+<ResponseField name="loading" type="boolean">
+  Whether the experiment assignment is being fetched
+</ResponseField>
+
+<ResponseField name="error" type="Error | null">
+  Error object if assignment failed
+</ResponseField>
+
+<ResponseField name="assignment" type="ExperimentAssignment | null">
+  Full assignment object
+</ResponseField>
+
+## useVariantValue
+
+Get a specific value based on the assigned variant.
+
+### Usage
+
+```tsx
+import { useVariantValue } from '@mentiq/analytics';
+
+function PricingComponent() {
+  const { value, loading } = useVariantValue(
+    'pricing_experiment',
+    29.99, // control value
+    {
+      variant_low: 19.99,
+      variant_high: 39.99
+    }
+  );
+
+  if (loading) return <div>Loading...</div>;
+
+  return <div>Price: ${value}</div>;
+}
+```
+
+### Parameters
+
+<ParamField path="experimentKey" type="string" required>
+  Unique key for the experiment
+</ParamField>
+
+<ParamField path="controlValue" type="T" required>
+  Value to return for the control variant or if no variant matches
+</ParamField>
+
+<ParamField path="variantValues" type="Record<string, T>" required>
+  Object mapping variant keys to their values
+</ParamField>
+
+### Returns
+
+<ResponseField name="value" type="T">
+  The value for the assigned variant, or `controlValue` if not assigned
+</ResponseField>
+
+<ResponseField name="loading" type="boolean">
+  Whether the experiment assignment is being fetched
+</ResponseField>
+
+<ResponseField name="error" type="Error | null">
+  Error object if assignment failed
+</ResponseField>
+
+<ResponseField name="variant" type="string | undefined">
+  The key of the assigned variant
+</ResponseField>
+
+<ResponseField name="isControl" type="boolean | undefined">
+  Whether the assigned variant is the control
+</ResponseField>
+
+## useActiveExperiments
+
+Get all active experiment assignments for the current user.
+
+### Usage
+
+```tsx
+import { useActiveExperiments } from '@mentiq/analytics';
+
+function ExperimentDebugger() {
+  const { activeVariants, loading, count } = useActiveExperiments();
+
+  if (loading) return <div>Loading...</div>;
+
+  return (
+    <div>
+      <h3>Active Experiments ({count})</h3>
+      {Object.entries(activeVariants).map(([key, assignment]) => (
+        <div key={key}>
+          <strong>{key}:</strong> {assignment.variantKey}
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+### Returns
+
+<ResponseField name="activeVariants" type="Record<string, ExperimentAssignment>">
+  Object mapping experiment keys to their assignments
+</ResponseField>
+
+<ResponseField name="loading" type="boolean">
+  Whether active variants are being fetched
+</ResponseField>
+
+<ResponseField name="error" type="string | null">
+  Error message if fetching failed
+</ResponseField>
+
+<ResponseField name="count" type="number">
+  Number of active experiments
+</ResponseField>
+
+<ResponseField name="refetch" type="function">
+  Function to manually refetch active variants
+
+  **Signature:** `() => void`
+</ResponseField>
+
+## useConversionTracking
+
+Track conversion events for experiments.
+
+### Usage
+
+```tsx
+import { useConversionTracking } from '@mentiq/analytics';
+
+function CheckoutFlow() {
+  const { trackConversion } = useConversionTracking();
+
+  const handleCheckout = () => {
+    trackConversion({
+      experimentId: 'exp_123',
+      eventName: 'checkout_completed',
+      eventValue: 149.99,
+      properties: { items: 3 }
+    });
+  };
+
+  return <button onClick={handleCheckout}>Complete Purchase</button>;
+}
+```
+
+### Returns
+
+<ResponseField name="trackConversion" type="function">
+  Track a conversion event
+
+  **Signature:** `(conversion: ConversionEvent) => Promise<void>`
+
+  ```typescript
+  interface ConversionEvent {
+    experimentId: string;
+    eventName: string;
+    eventValue?: number;
+    properties?: EventProperties;
+  }
+  ```
+</ResponseField>
+
+## Type Definitions
+
+### ExperimentAssignment
+
+```typescript
+interface ExperimentAssignment {
+  experimentId: string;
+  variantId: string;
+  variantKey: string;
+  variantName: string;
+  isControl: boolean;
+  assignedAt: string;
+  experiment?: Experiment;
+}
+```
+
+### Experiment
+
+```typescript
+interface Experiment {
+  id: string;
+  name: string;
+  description?: string;
+  key: string;
+  status: 'DRAFT' | 'RUNNING' | 'PAUSED' | 'COMPLETED' | 'ARCHIVED';
+  trafficSplit: number;
+  startDate?: string;
+  endDate?: string;
+  createdAt: string;
+  updatedAt: string;
+  variants: Variant[];
+}
+```
+
+### AssignmentOptions
+
+```typescript
+interface AssignmentOptions {
+  userId?: string;
+  anonymousId?: string;
+  forceRefresh?: boolean;
+}
+```
+
+## Examples
+
+### Feature Flag
+
+```tsx
+import { useVariant } from '@mentiq/analytics';
+
+function App() {
+  const { isEnabled } = useVariant('new_dashboard', 'enabled');
+
+  return (
+    <div>
+      {isEnabled ? <NewDashboard /> : <OldDashboard />}
+    </div>
+  );
+}
+```
+
+### Price Testing
+
+```tsx
+import { useVariantValue } from '@mentiq/analytics';
+import { useExperiment } from '@mentiq/analytics';
+
+function PricingPage() {
+  const { value: price } = useVariantValue(
+    'pricing_test',
+    29.99,
+    { low_price: 19.99, high_price: 39.99 }
+  );
+  
+  const { trackConversion } = useExperiment('pricing_test');
+
+  const handlePurchase = () => {
+    trackConversion('purchase', price);
+  };
+
+  return (
+    <div>
+      <h1>${price}/month</h1>
+      <button onClick={handlePurchase}>Subscribe</button>
+    </div>
+  );
+}
+```
+
+### UI Variant Testing
+
+```tsx
+import { useExperiment } from '@mentiq/analytics';
+
+function CallToAction() {
+  const { variantKey, trackConversion } = useExperiment('cta_button_test');
+
+  const buttonText = {
+    control: 'Sign Up',
+    variant_a: 'Get Started Free',
+    variant_b: 'Try It Now'
+  }[variantKey || 'control'];
+
+  const handleClick = () => {
+    trackConversion('cta_clicked');
+  };
+
+  return <button onClick={handleClick}>{buttonText}</button>;
+}
+```
+
+## Notes
+
+<Info>
+  A/B testing must be enabled in your `AnalyticsConfig` by setting `enableABTesting: true`.
+</Info>
+
+<Warning>
+  Variant assignments are cached to ensure consistency. Use `forceRefresh: true` in options if you need to fetch a fresh assignment from the server.
+</Warning>
+
+<Tip>
+  Always track conversions to measure the impact of your experiments. Use meaningful event names and include relevant properties for better analysis.
+</Tip>
+
+## Related Hooks
+
+- [useAnalytics](/api/hooks/use-analytics) - Core analytics methods
+- [useSessionTracking](/api/hooks/use-session-tracking) - Track user engagement in experiments

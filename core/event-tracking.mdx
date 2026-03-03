@@ -1,0 +1,361 @@
+---
+title: Event Tracking
+description: Track custom events, user actions, and analytics data with the MentiQ SDK
+icon: chart-line
+---
+
+## Overview
+
+The MentiQ Analytics SDK provides multiple methods for tracking events, user interactions, and application behavior. Events are automatically enriched with context data including user information, session details, and page metadata.
+
+## Basic Event Tracking
+
+### Track Custom Events
+
+The `track()` method is the primary way to send custom events:
+
+```typescript
+analytics.track('button_clicked', {
+  button_id: 'signup-button',
+  location: 'homepage',
+});
+```
+
+<ParamField path="event" type="string" required>
+  The name of the event to track
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Optional object containing event properties. Values can be strings, numbers, booleans, null, or undefined.
+</ParamField>
+
+### Page Views
+
+Track page views manually or rely on automatic tracking:
+
+```typescript
+// Manual page tracking
+analytics.page({
+  title: 'Product Details',
+  url: window.location.href,
+  path: '/products/123',
+});
+
+// Automatic page tracking (enabled by default)
+const analytics = new Analytics({
+  apiKey: 'your-api-key',
+  projectId: 'your-project-id',
+  enableAutoPageTracking: true, // Default
+});
+```
+
+<ParamField path="properties" type="PageProperties">
+  Optional page properties:
+  - `title`: Page title
+  - `url`: Full URL
+  - `path`: URL path
+  - `referrer`: Referrer URL
+  - `search`: Query string
+</ParamField>
+
+## Feature Tracking
+
+### Track Feature Usage
+
+Monitor which features users are engaging with:
+
+```typescript
+analytics.trackFeatureUsage('export_data', {
+  format: 'csv',
+  record_count: 150,
+});
+```
+
+<ParamField path="featureName" type="string" required>
+  Name of the feature being used
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Optional properties describing the feature usage
+</ParamField>
+
+## Funnel Tracking
+
+### Start a Funnel
+
+Begin tracking a user journey through a conversion funnel:
+
+```typescript
+analytics.startFunnel('signup_flow', {
+  referral_source: 'landing_page',
+});
+```
+
+### Advance Funnel Steps
+
+Track progress through funnel steps:
+
+```typescript
+analytics.advanceFunnel('signup_flow', 'email_entered', {
+  email_provider: 'gmail',
+});
+
+analytics.advanceFunnel('signup_flow', 'password_created');
+
+analytics.advanceFunnel('signup_flow', 'profile_completed');
+```
+
+### Complete a Funnel
+
+Mark a funnel as successfully completed:
+
+```typescript
+analytics.completeFunnel('signup_flow', {
+  signup_method: 'email',
+  time_to_complete: 120000, // milliseconds
+});
+```
+
+### Abandon a Funnel
+
+Track funnel abandonment with optional reason:
+
+```typescript
+analytics.abandonFunnel('signup_flow', 'form_validation_error', {
+  error_field: 'password',
+});
+```
+
+<Note>
+  Funnels automatically abandon after 5 minutes of inactivity and track a timeout reason.
+</Note>
+
+### Get Funnel State
+
+Retrieve the current state of an active funnel:
+
+```typescript
+const state = analytics.getFunnelState('signup_flow');
+// Returns: { funnelName, currentStep, startTime, steps, isActive, timeInFunnel }
+```
+
+## Performance Tracking
+
+### Automatic Performance Tracking
+
+Enable automatic tracking of Core Web Vitals:
+
+```typescript
+const analytics = new Analytics({
+  apiKey: 'your-api-key',
+  projectId: 'your-project-id',
+  enablePerformanceTracking: true,
+});
+```
+
+This automatically tracks:
+- Load Time
+- DOM Ready Time
+- First Byte Time
+- DNS Lookup Time
+- First Paint
+- First Contentful Paint
+- Largest Contentful Paint
+- First Input Delay
+- Cumulative Layout Shift
+- Time to Interactive
+
+### Manual Performance Tracking
+
+Track custom performance metrics:
+
+```typescript
+analytics.trackPerformance({
+  loadTime: 1250,
+  firstContentfulPaint: 850,
+  largestContentfulPaint: 1500,
+  timeToInteractive: 2000,
+});
+```
+
+<ParamField path="performanceData" type="PerformanceData" required>
+  Object containing performance metrics:
+  - `loadTime`: Total page load time in ms
+  - `domReady`: DOM ready time in ms
+  - `firstPaint`: First paint time in ms
+  - `firstContentfulPaint`: FCP in ms
+  - `largestContentfulPaint`: LCP in ms
+  - `firstInputDelay`: FID in ms
+  - `cumulativeLayoutShift`: CLS score
+  - `timeToInteractive`: TTI in ms
+</ParamField>
+
+## Error Tracking
+
+### Automatic Error Tracking
+
+Enable automatic tracking of JavaScript errors:
+
+```typescript
+const analytics = new Analytics({
+  apiKey: 'your-api-key',
+  projectId: 'your-project-id',
+  enableErrorTracking: true,
+});
+```
+
+This automatically tracks:
+- JavaScript runtime errors
+- Unhandled promise rejections
+
+### Manual Error Tracking
+
+Track custom errors:
+
+```typescript
+try {
+  // Some operation
+  riskyOperation();
+} catch (error) {
+  analytics.trackCustomError(error, {
+    operation: 'data_processing',
+    severity: 'high',
+  });
+}
+
+// Track error with string message
+analytics.trackCustomError('API request failed', {
+  endpoint: '/api/users',
+  status_code: 500,
+});
+```
+
+<ParamField path="error" type="string | Error" required>
+  Error object or error message string
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Optional properties providing error context
+</ParamField>
+
+## Advanced Event Tracking
+
+### Funnel Step Tracking
+
+Track specific funnel steps with index:
+
+```typescript
+analytics.trackFunnelStep(
+  'checkout',
+  'payment_info',
+  2,
+  { payment_method: 'credit_card' }
+);
+```
+
+<ParamField path="funnelName" type="string" required>
+  Name of the funnel
+</ParamField>
+
+<ParamField path="stepName" type="string" required>
+  Name of the current step
+</ParamField>
+
+<ParamField path="stepIndex" type="number" required>
+  Zero-based index of the step
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Optional step properties
+</ParamField>
+
+## Event Context
+
+All events are automatically enriched with contextual information:
+
+- **User Context**: User ID, anonymous ID, email (if available)
+- **Session Context**: Session ID, session duration, engagement score
+- **Page Context**: URL, path, title, referrer
+- **Device Context**: User agent, screen resolution, timezone, locale
+- **Library Context**: SDK name and version
+- **Channel Context**: Acquisition channel (UTM parameters, referrer analysis)
+- **Subscription Context**: Subscription status, plan, MRR (if available)
+
+## Event Queue Management
+
+### Check Queue Size
+
+```typescript
+const queueSize = analytics.getQueueSize();
+console.log(`${queueSize} events queued`);
+```
+
+### Flush Events Manually
+
+Send all queued events immediately:
+
+```typescript
+await analytics.flush();
+```
+
+### Clear Queue
+
+Remove all queued events without sending:
+
+```typescript
+analytics.clearQueue();
+```
+
+<Warning>
+  Clearing the queue will permanently delete unsent events.
+</Warning>
+
+## Best Practices
+
+<Tip>
+  Use consistent naming conventions for events:
+  - Use snake_case: `button_clicked`, `form_submitted`
+  - Be descriptive: `checkout_completed` instead of `done`
+  - Include context: `signup_button_clicked` instead of `clicked`
+</Tip>
+
+<Tip>
+  Keep property names consistent across similar events for easier analysis.
+</Tip>
+
+<Note>
+  Events are batched and sent automatically based on `batchSize` and `flushInterval` configuration. You can manually flush events with `flush()` when needed (e.g., before page unload).
+</Note>
+
+## Common Event Examples
+
+```typescript
+// User interactions
+analytics.track('video_played', {
+  video_id: 'intro-video',
+  duration: 120,
+  autoplay: false,
+});
+
+// E-commerce
+analytics.track('product_added_to_cart', {
+  product_id: 'SKU-123',
+  product_name: 'Blue T-Shirt',
+  price: 29.99,
+  quantity: 2,
+});
+
+// Content engagement
+analytics.track('article_read', {
+  article_id: 'post-456',
+  read_percentage: 75,
+  time_spent: 180, // seconds
+});
+
+// Social actions
+analytics.track('content_shared', {
+  content_type: 'article',
+  content_id: '789',
+  platform: 'twitter',
+});
+```

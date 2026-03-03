@@ -1,0 +1,740 @@
+---
+title: "Init Functions"
+description: "Convenience functions for initializing and using MentiQ Analytics with a default instance"
+---
+
+## Overview
+
+The init functions provide a simplified API for using MentiQ Analytics without managing an Analytics instance directly. These functions operate on a shared default instance.
+
+## Initialization
+
+### init
+
+Initialize MentiQ Analytics with your configuration and return the Analytics instance.
+
+```typescript
+init(config: AnalyticsConfig): Analytics
+```
+
+<ParamField path="config" type="AnalyticsConfig" required>
+  Configuration object for the Analytics instance
+  
+  <Expandable title="properties">
+    <ParamField path="apiKey" type="string" required>
+      Your MentiQ API key
+    </ParamField>
+    
+    <ParamField path="projectId" type="string" required>
+      Your MentiQ project ID
+    </ParamField>
+    
+    <ParamField path="endpoint" type="string" default="https://api.mentiq.io">
+      API endpoint URL
+    </ParamField>
+    
+    <ParamField path="debug" type="boolean" default="false">
+      Enable debug logging
+    </ParamField>
+    
+    <ParamField path="enableAutoPageTracking" type="boolean" default="true">
+      Automatically track page views
+    </ParamField>
+    
+    <ParamField path="enableSessionRecording" type="boolean" default="false">
+      Enable session recording
+    </ParamField>
+    
+    <ParamField path="enableErrorTracking" type="boolean" default="false">
+      Track JavaScript errors
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="Analytics">
+  The initialized Analytics instance
+</ResponseField>
+
+#### Example
+
+```typescript
+import { init } from '@mentiq/analytics';
+
+const analytics = init({
+  apiKey: 'your-api-key',
+  projectId: 'your-project-id',
+  debug: true,
+  enableAutoPageTracking: true
+});
+```
+
+### getInstance
+
+Get the default Analytics instance.
+
+```typescript
+getInstance(): Analytics | null
+```
+
+<ResponseField name="return" type="Analytics | null">
+  The default Analytics instance, or null if not initialized
+</ResponseField>
+
+#### Example
+
+```typescript
+import { getInstance } from '@mentiq/analytics';
+
+const analytics = getInstance();
+if (analytics) {
+  // Use the instance
+}
+```
+
+## Core Tracking
+
+### track
+
+Track a custom event using the default instance.
+
+```typescript
+track(event: string, properties?: any): void
+```
+
+<ParamField path="event" type="string" required>
+  Name of the event to track
+</ParamField>
+
+<ParamField path="properties" type="any">
+  Additional properties to attach to the event
+</ParamField>
+
+#### Example
+
+```typescript
+import { track } from '@mentiq/analytics';
+
+track('button_clicked', {
+  button_id: 'signup',
+  page: 'home'
+});
+```
+
+<Note>
+  Make sure to call `init()` before using `track()` or you'll see a warning in the console.
+</Note>
+
+### page
+
+Track a page view using the default instance.
+
+```typescript
+page(properties?: any): void
+```
+
+<ParamField path="properties" type="any">
+  Additional properties to attach to the page view
+</ParamField>
+
+#### Example
+
+```typescript
+import { page } from '@mentiq/analytics';
+
+page({
+  name: 'Product Details',
+  category: 'ecommerce',
+  product_id: '12345'
+});
+```
+
+### identify
+
+Identify a user using the default instance.
+
+```typescript
+identify(userId: string, traits?: any): void
+```
+
+<ParamField path="userId" type="string" required>
+  Unique identifier for the user
+</ParamField>
+
+<ParamField path="traits" type="any">
+  User traits and properties
+</ParamField>
+
+#### Example
+
+```typescript
+import { identify } from '@mentiq/analytics';
+
+identify('user-123', {
+  email: 'user@example.com',
+  name: 'John Doe',
+  plan: 'premium'
+});
+```
+
+### alias
+
+Alias a user ID to another ID using the default instance.
+
+```typescript
+alias(newId: string, previousId?: string): void
+```
+
+<ParamField path="newId" type="string" required>
+  New user ID
+</ParamField>
+
+<ParamField path="previousId" type="string">
+  Previous user ID (optional)
+</ParamField>
+
+#### Example
+
+```typescript
+import { alias } from '@mentiq/analytics';
+
+alias('user-123');
+```
+
+### reset
+
+Reset the analytics state using the default instance.
+
+```typescript
+reset(): void
+```
+
+#### Example
+
+```typescript
+import { reset } from '@mentiq/analytics';
+
+// On user logout
+reset();
+```
+
+### flush
+
+Manually flush the event queue using the default instance.
+
+```typescript
+flush(): Promise<void>
+```
+
+<ResponseField name="return" type="Promise<void>">
+  Promise that resolves when flush is complete
+</ResponseField>
+
+#### Example
+
+```typescript
+import { flush } from '@mentiq/analytics';
+
+// Before page unload
+await flush();
+```
+
+## Session Recording
+
+### startRecording
+
+Start session recording using the default instance.
+
+```typescript
+startRecording(): void
+```
+
+#### Example
+
+```typescript
+import { startRecording } from '@mentiq/analytics';
+
+startRecording();
+```
+
+### stopRecording
+
+Stop session recording using the default instance.
+
+```typescript
+stopRecording(): void
+```
+
+#### Example
+
+```typescript
+import { stopRecording } from '@mentiq/analytics';
+
+stopRecording();
+```
+
+### pauseRecording
+
+Pause session recording using the default instance.
+
+```typescript
+pauseRecording(): void
+```
+
+#### Example
+
+```typescript
+import { pauseRecording } from '@mentiq/analytics';
+
+pauseRecording();
+```
+
+### resumeRecording
+
+Resume session recording using the default instance.
+
+```typescript
+resumeRecording(): void
+```
+
+#### Example
+
+```typescript
+import { resumeRecording } from '@mentiq/analytics';
+
+resumeRecording();
+```
+
+### isRecordingActive
+
+Check if recording is currently active using the default instance.
+
+```typescript
+isRecordingActive(): boolean
+```
+
+<ResponseField name="return" type="boolean">
+  True if recording is active, false otherwise
+</ResponseField>
+
+#### Example
+
+```typescript
+import { isRecordingActive } from '@mentiq/analytics';
+
+if (isRecordingActive()) {
+  console.log('Recording is active');
+}
+```
+
+## Feature Tracking
+
+### trackFeatureUsage
+
+Track usage of a specific feature using the default instance.
+
+```typescript
+trackFeatureUsage(featureName: string, properties?: any): void
+```
+
+<ParamField path="featureName" type="string" required>
+  Name of the feature
+</ParamField>
+
+<ParamField path="properties" type="any">
+  Additional properties
+</ParamField>
+
+#### Example
+
+```typescript
+import { trackFeatureUsage } from '@mentiq/analytics';
+
+trackFeatureUsage('export_data', {
+  format: 'csv',
+  rows: 1000
+});
+```
+
+## Funnel Tracking
+
+### startFunnel
+
+Start tracking a conversion funnel using the default instance.
+
+```typescript
+startFunnel(funnelName: string, properties?: any): void
+```
+
+<ParamField path="funnelName" type="string" required>
+  Name of the funnel
+</ParamField>
+
+<ParamField path="properties" type="any">
+  Additional properties
+</ParamField>
+
+#### Example
+
+```typescript
+import { startFunnel } from '@mentiq/analytics';
+
+startFunnel('checkout');
+```
+
+### advanceFunnel
+
+Advance to the next step in a funnel using the default instance.
+
+```typescript
+advanceFunnel(funnelName: string, stepName: string, properties?: any): void
+```
+
+<ParamField path="funnelName" type="string" required>
+  Name of the funnel
+</ParamField>
+
+<ParamField path="stepName" type="string" required>
+  Name of the current step
+</ParamField>
+
+<ParamField path="properties" type="any">
+  Additional properties
+</ParamField>
+
+#### Example
+
+```typescript
+import { advanceFunnel } from '@mentiq/analytics';
+
+advanceFunnel('checkout', 'shipping_info');
+advanceFunnel('checkout', 'payment_info');
+```
+
+### completeFunnel
+
+Mark a funnel as completed using the default instance.
+
+```typescript
+completeFunnel(funnelName: string, properties?: any): void
+```
+
+<ParamField path="funnelName" type="string" required>
+  Name of the funnel
+</ParamField>
+
+<ParamField path="properties" type="any">
+  Additional properties
+</ParamField>
+
+#### Example
+
+```typescript
+import { completeFunnel } from '@mentiq/analytics';
+
+completeFunnel('checkout', {
+  order_id: '12345',
+  total: 99.99
+});
+```
+
+### abandonFunnel
+
+Mark a funnel as abandoned using the default instance.
+
+```typescript
+abandonFunnel(funnelName: string, reason?: string, properties?: any): void
+```
+
+<ParamField path="funnelName" type="string" required>
+  Name of the funnel
+</ParamField>
+
+<ParamField path="reason" type="string">
+  Reason for abandonment
+</ParamField>
+
+<ParamField path="properties" type="any">
+  Additional properties
+</ParamField>
+
+#### Example
+
+```typescript
+import { abandonFunnel } from '@mentiq/analytics';
+
+abandonFunnel('checkout', 'payment_failed');
+```
+
+### trackFunnelStep
+
+Track a specific funnel step using the default instance.
+
+```typescript
+trackFunnelStep(
+  funnelName: string,
+  stepName: string,
+  stepIndex: number,
+  properties?: any
+): void
+```
+
+<ParamField path="funnelName" type="string" required>
+  Name of the funnel
+</ParamField>
+
+<ParamField path="stepName" type="string" required>
+  Name of the step
+</ParamField>
+
+<ParamField path="stepIndex" type="number" required>
+  Index of the step (0-based)
+</ParamField>
+
+<ParamField path="properties" type="any">
+  Additional properties
+</ParamField>
+
+### getFunnelState
+
+Get the current state of a funnel using the default instance.
+
+```typescript
+getFunnelState(funnelName: string): any
+```
+
+<ParamField path="funnelName" type="string" required>
+  Name of the funnel
+</ParamField>
+
+<ResponseField name="return" type="any">
+  Current funnel state or null if funnel not found
+</ResponseField>
+
+## Session & Engagement
+
+### getActiveSession
+
+Get detailed session metrics using the default instance.
+
+```typescript
+getActiveSession(): any
+```
+
+<ResponseField name="return" type="any">
+  Current session data or null if not initialized
+</ResponseField>
+
+#### Example
+
+```typescript
+import { getActiveSession } from '@mentiq/analytics';
+
+const session = getActiveSession();
+console.log('Engagement score:', session.engagementScore);
+```
+
+### calculateEngagementScore
+
+Calculate the current engagement score using the default instance.
+
+```typescript
+calculateEngagementScore(): number
+```
+
+<ResponseField name="return" type="number">
+  Engagement score from 0-100, or 0 if not initialized
+</ResponseField>
+
+#### Example
+
+```typescript
+import { calculateEngagementScore } from '@mentiq/analytics';
+
+const score = calculateEngagementScore();
+if (score < 30) {
+  // Show engagement prompt
+}
+```
+
+## Subscription Tracking
+
+### trackSubscriptionStarted
+
+Track when a subscription starts using the default instance.
+
+```typescript
+trackSubscriptionStarted(properties: any): void
+```
+
+<ParamField path="properties" type="any" required>
+  Subscription properties
+</ParamField>
+
+#### Example
+
+```typescript
+import { trackSubscriptionStarted } from '@mentiq/analytics';
+
+trackSubscriptionStarted({
+  plan_name: 'Pro',
+  status: 'active',
+  mrr: 99
+});
+```
+
+### trackSubscriptionUpgraded
+
+Track when a subscription is upgraded using the default instance.
+
+```typescript
+trackSubscriptionUpgraded(properties: any): void
+```
+
+### trackSubscriptionDowngraded
+
+Track when a subscription is downgraded using the default instance.
+
+```typescript
+trackSubscriptionDowngraded(properties: any): void
+```
+
+### trackSubscriptionCanceled
+
+Track when a subscription is canceled using the default instance.
+
+```typescript
+trackSubscriptionCanceled(properties: any): void
+```
+
+### trackSubscriptionPaused
+
+Track when a subscription is paused using the default instance.
+
+```typescript
+trackSubscriptionPaused(properties: any): void
+```
+
+### trackSubscriptionReactivated
+
+Track when a subscription is reactivated using the default instance.
+
+```typescript
+trackSubscriptionReactivated(properties: any): void
+```
+
+### trackTrialStarted
+
+Track when a trial starts using the default instance.
+
+```typescript
+trackTrialStarted(properties: any): void
+```
+
+### trackTrialConverted
+
+Track when a trial converts using the default instance.
+
+```typescript
+trackTrialConverted(properties: any): void
+```
+
+### trackTrialExpired
+
+Track when a trial expires using the default instance.
+
+```typescript
+trackTrialExpired(properties: any): void
+```
+
+### trackPaymentFailed
+
+Track when a payment fails using the default instance.
+
+```typescript
+trackPaymentFailed(properties: any): void
+```
+
+### trackPaymentSucceeded
+
+Track when a payment succeeds using the default instance.
+
+```typescript
+trackPaymentSucceeded(properties: any): void
+```
+
+### getSubscriptionData
+
+Get stored subscription data using the default instance.
+
+```typescript
+getSubscriptionData(): any
+```
+
+<ResponseField name="return" type="any">
+  Subscription data or null if not available
+</ResponseField>
+
+### calculateChurnRisk
+
+Calculate churn risk using the default instance.
+
+```typescript
+calculateChurnRisk(): any
+```
+
+<ResponseField name="return" type="any">
+  Churn risk metrics or null if not initialized
+</ResponseField>
+
+#### Example
+
+```typescript
+import { calculateChurnRisk } from '@mentiq/analytics';
+
+const risk = calculateChurnRisk();
+if (risk.risk_category === 'high') {
+  // Take action to retain user
+}
+```
+
+## Complete Example
+
+```typescript
+import {
+  init,
+  track,
+  page,
+  identify,
+  startFunnel,
+  advanceFunnel,
+  completeFunnel
+} from '@mentiq/analytics';
+
+// Initialize once at app start
+init({
+  apiKey: 'your-api-key',
+  projectId: 'your-project-id',
+  enableAutoPageTracking: true
+});
+
+// Identify user on login
+identify('user-123', {
+  email: 'user@example.com',
+  name: 'John Doe'
+});
+
+// Track page views
+page({ name: 'Home' });
+
+// Track events
+track('button_clicked', {
+  button_id: 'cta'
+});
+
+// Track funnels
+startFunnel('checkout');
+advanceFunnel('checkout', 'cart');
+advanceFunnel('checkout', 'shipping');
+advanceFunnel('checkout', 'payment');
+completeFunnel('checkout', { total: 99.99 });
+```

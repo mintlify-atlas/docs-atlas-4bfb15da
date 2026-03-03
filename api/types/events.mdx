@@ -1,0 +1,284 @@
+---
+title: 'Event Types'
+description: 'Type definitions for analytics events and event properties'
+---
+
+## EventProperties
+
+A flexible key-value map for custom event properties.
+
+```typescript
+export interface EventProperties {
+  [key: string]: string | number | boolean | null | undefined;
+}
+```
+
+### Properties
+
+<ResponseField name="[key: string]" type="string | number | boolean | null | undefined">
+  Dynamic properties that can be attached to any event. Keys are strings, and values can be strings, numbers, booleans, null, or undefined.
+</ResponseField>
+
+## AnalyticsEvent
+
+The core event structure used internally by the SDK.
+
+```typescript
+export interface AnalyticsEvent {
+  id: string;
+  timestamp: number;
+  type: "track" | "page" | "identify" | "alias" | "heatmap" | "session" | "error" | "subscription" | "payment";
+  event?: string;
+  properties?: EventProperties;
+  userId?: string;
+  anonymousId: string;
+  sessionId: string;
+  context: {
+    page?: PageProperties;
+    userAgent?: string;
+    timezone?: string;
+    locale?: string;
+    screen?: {
+      width: number;
+      height: number;
+    };
+    library: {
+      name: string;
+      version: string;
+    };
+    performance?: PerformanceData;
+    heatmap?: HeatmapData;
+    session?: SessionData;
+    error?: ErrorData;
+  };
+}
+```
+
+### Properties
+
+<ResponseField name="id" type="string" required>
+  Unique identifier for this event.
+</ResponseField>
+
+<ResponseField name="timestamp" type="number" required>
+  Unix timestamp (in milliseconds) when the event occurred.
+</ResponseField>
+
+<ResponseField name="type" type="string" required>
+  Type of event. Possible values: `track`, `page`, `identify`, `alias`, `heatmap`, `session`, `error`, `subscription`, `payment`.
+</ResponseField>
+
+<ResponseField name="event" type="string">
+  Name of the event (e.g., "Button Clicked", "Form Submitted").
+</ResponseField>
+
+<ResponseField name="properties" type="EventProperties">
+  Custom properties associated with the event.
+</ResponseField>
+
+<ResponseField name="userId" type="string">
+  The identified user ID if available.
+</ResponseField>
+
+<ResponseField name="anonymousId" type="string" required>
+  Anonymous identifier for the user, generated automatically if no userId is set.
+</ResponseField>
+
+<ResponseField name="sessionId" type="string" required>
+  Unique identifier for the current session.
+</ResponseField>
+
+<ResponseField name="context" type="object" required>
+  Contextual information about the event:
+  
+  - `page` (PageProperties): Page-related information
+  - `userAgent` (string): Browser user agent string
+  - `timezone` (string): User's timezone
+  - `locale` (string): User's locale
+  - `screen` (object): Screen dimensions (width, height)
+  - `library` (object): SDK information (name, version)
+  - `performance` (PerformanceData): Performance metrics
+  - `heatmap` (HeatmapData): Heatmap interaction data
+  - `session` (SessionData): Session information
+  - `error` (ErrorData): Error details
+</ResponseField>
+
+## BackendEvent
+
+Backend-compatible event structure for API submission.
+
+```typescript
+export interface BackendEvent {
+  event_id?: string;
+  event_type: string;
+  user_id?: string;
+  session_id?: string;
+  timestamp?: string;
+  properties?: EventProperties;
+  user_agent?: string;
+  ip_address?: string;
+}
+```
+
+### Properties
+
+<ResponseField name="event_id" type="string">
+  Unique identifier for the event.
+</ResponseField>
+
+<ResponseField name="event_type" type="string" required>
+  Type/name of the event being tracked.
+</ResponseField>
+
+<ResponseField name="user_id" type="string">
+  The user's ID if they are identified.
+</ResponseField>
+
+<ResponseField name="session_id" type="string">
+  Current session identifier.
+</ResponseField>
+
+<ResponseField name="timestamp" type="string">
+  ISO 8601 formatted timestamp string.
+</ResponseField>
+
+<ResponseField name="properties" type="EventProperties">
+  Custom properties for the event.
+</ResponseField>
+
+<ResponseField name="user_agent" type="string">
+  Browser user agent string (auto-extracted by backend).
+</ResponseField>
+
+<ResponseField name="ip_address" type="string">
+  User's IP address (auto-extracted by backend).
+</ResponseField>
+
+## PageProperties
+
+Properties specific to page view events.
+
+```typescript
+export interface PageProperties {
+  title?: string;
+  url?: string;
+  path?: string;
+  referrer?: string;
+  search?: string;
+}
+```
+
+### Properties
+
+<ResponseField name="title" type="string">
+  Page title from the document.
+</ResponseField>
+
+<ResponseField name="url" type="string">
+  Full URL of the page.
+</ResponseField>
+
+<ResponseField name="path" type="string">
+  URL path (without domain).
+</ResponseField>
+
+<ResponseField name="referrer" type="string">
+  Referrer URL that led to this page.
+</ResponseField>
+
+<ResponseField name="search" type="string">
+  Query string parameters.
+</ResponseField>
+
+## UserProperties
+
+Properties for identifying users.
+
+```typescript
+export interface UserProperties {
+  subscription?: SubscriptionProperties;
+  [key: string]: string | number | boolean | null | undefined | SubscriptionProperties;
+}
+```
+
+### Properties
+
+<ResponseField name="subscription" type="SubscriptionProperties">
+  User's subscription information.
+</ResponseField>
+
+<ResponseField name="[key: string]" type="string | number | boolean | null | undefined | SubscriptionProperties">
+  Additional custom user properties.
+</ResponseField>
+
+## PaymentEventProperties
+
+Extended properties for payment-related events.
+
+```typescript
+export interface PaymentEventProperties extends EventProperties {
+  amount?: number;
+  currency?: string;
+  payment_status?: "succeeded" | "failed" | "pending" | "refunded";
+  failure_reason?: string;
+  invoice_id?: string;
+  charge_id?: string;
+}
+```
+
+### Properties
+
+<ResponseField name="amount" type="number">
+  Payment amount in cents.
+</ResponseField>
+
+<ResponseField name="currency" type="string">
+  Currency code (e.g., "usd", "eur").
+</ResponseField>
+
+<ResponseField name="payment_status" type="string">
+  Status of the payment. Possible values: `succeeded`, `failed`, `pending`, `refunded`.
+</ResponseField>
+
+<ResponseField name="failure_reason" type="string">
+  Reason for payment failure, if applicable.
+</ResponseField>
+
+<ResponseField name="invoice_id" type="string">
+  Associated invoice identifier.
+</ResponseField>
+
+<ResponseField name="charge_id" type="string">
+  Payment processor charge identifier.
+</ResponseField>
+
+## ConversionEvent
+
+Event data for A/B test conversions.
+
+```typescript
+export interface ConversionEvent {
+  experimentId: string;
+  eventName: string;
+  eventValue?: number;
+  properties?: EventProperties;
+}
+```
+
+### Properties
+
+<ResponseField name="experimentId" type="string" required>
+  ID of the experiment this conversion is associated with.
+</ResponseField>
+
+<ResponseField name="eventName" type="string" required>
+  Name of the conversion event.
+</ResponseField>
+
+<ResponseField name="eventValue" type="number">
+  Numeric value associated with the conversion (e.g., revenue).
+</ResponseField>
+
+<ResponseField name="properties" type="EventProperties">
+  Additional properties for the conversion event.
+</ResponseField>

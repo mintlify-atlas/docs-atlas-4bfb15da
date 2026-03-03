@@ -1,0 +1,918 @@
+---
+title: "Analytics Class"
+description: "Core Analytics class for tracking events, managing sessions, and recording user behavior"
+---
+
+## Constructor
+
+Creates a new Analytics instance with the provided configuration.
+
+```typescript
+new Analytics(config: AnalyticsConfig)
+```
+
+<ParamField path="config" type="AnalyticsConfig" required>
+  Configuration object for the Analytics instance
+  
+  <Expandable title="properties">
+    <ParamField path="apiKey" type="string" required>
+      Your MentiQ API key
+    </ParamField>
+    
+    <ParamField path="projectId" type="string" required>
+      Your MentiQ project ID
+    </ParamField>
+    
+    <ParamField path="endpoint" type="string" default="https://api.mentiq.io">
+      API endpoint URL
+    </ParamField>
+    
+    <ParamField path="debug" type="boolean" default="false">
+      Enable debug logging
+    </ParamField>
+    
+    <ParamField path="userId" type="string">
+      Initial user ID to set
+    </ParamField>
+    
+    <ParamField path="sessionTimeout" type="number" default="1800000">
+      Session timeout in milliseconds (default: 30 minutes)
+    </ParamField>
+    
+    <ParamField path="batchSize" type="number" default="20">
+      Number of events to batch before auto-flushing
+    </ParamField>
+    
+    <ParamField path="flushInterval" type="number" default="10000">
+      Auto-flush interval in milliseconds (default: 10 seconds)
+    </ParamField>
+    
+    <ParamField path="enableAutoPageTracking" type="boolean" default="true">
+      Automatically track page views
+    </ParamField>
+    
+    <ParamField path="enablePerformanceTracking" type="boolean" default="false">
+      Track page performance metrics
+    </ParamField>
+    
+    <ParamField path="enableHeatmapTracking" type="boolean" default="false">
+      Track click heatmaps
+    </ParamField>
+    
+    <ParamField path="enableSessionRecording" type="boolean" default="false">
+      Enable session recording
+    </ParamField>
+    
+    <ParamField path="enableErrorTracking" type="boolean" default="false">
+      Track JavaScript errors
+    </ParamField>
+    
+    <ParamField path="maxQueueSize" type="number" default="1000">
+      Maximum number of events to queue
+    </ParamField>
+    
+    <ParamField path="retryAttempts" type="number" default="3">
+      Number of retry attempts for failed events
+    </ParamField>
+    
+    <ParamField path="retryDelay" type="number" default="1000">
+      Delay between retries in milliseconds
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Example
+
+```typescript
+import { Analytics } from '@mentiq/analytics';
+
+const analytics = new Analytics({
+  apiKey: 'your-api-key',
+  projectId: 'your-project-id',
+  debug: true,
+  enableAutoPageTracking: true,
+  enableSessionRecording: true
+});
+```
+
+## Core Tracking Methods
+
+### track
+
+Track a custom event with optional properties.
+
+```typescript
+analytics.track(event: string, properties?: EventProperties): void
+```
+
+<ParamField path="event" type="string" required>
+  Name of the event to track
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Additional properties to attach to the event
+</ParamField>
+
+#### Example
+
+```typescript
+analytics.track('button_clicked', {
+  button_id: 'signup',
+  page: 'home'
+});
+```
+
+### page
+
+Track a page view with optional properties.
+
+```typescript
+analytics.page(properties?: PageProperties): void
+```
+
+<ParamField path="properties" type="PageProperties">
+  Additional properties to attach to the page view
+  
+  <Expandable title="common properties">
+    <ParamField path="name" type="string">
+      Page name
+    </ParamField>
+    
+    <ParamField path="title" type="string">
+      Page title
+    </ParamField>
+    
+    <ParamField path="url" type="string">
+      Page URL
+    </ParamField>
+    
+    <ParamField path="path" type="string">
+      Page path
+    </ParamField>
+    
+    <ParamField path="referrer" type="string">
+      Referrer URL
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Example
+
+```typescript
+analytics.page({
+  name: 'Product Details',
+  category: 'ecommerce',
+  product_id: '12345'
+});
+```
+
+### identify
+
+Identify a user with traits and optional subscription data.
+
+```typescript
+analytics.identify(userId: string, traits?: UserProperties & {
+  email?: string;
+  subscription?: SubscriptionProperties;
+}): void
+```
+
+<ParamField path="userId" type="string" required>
+  Unique identifier for the user
+</ParamField>
+
+<ParamField path="traits" type="UserProperties">
+  User traits and properties
+  
+  <Expandable title="properties">
+    <ParamField path="email" type="string">
+      User email address
+    </ParamField>
+    
+    <ParamField path="subscription" type="SubscriptionProperties">
+      User subscription information
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Example
+
+```typescript
+analytics.identify('user-123', {
+  email: 'user@example.com',
+  name: 'John Doe',
+  plan: 'premium',
+  subscription: {
+    plan_name: 'Pro',
+    status: 'active',
+    mrr: 99
+  }
+});
+```
+
+### alias
+
+Alias a user ID to another ID (e.g., anonymous to authenticated).
+
+```typescript
+analytics.alias(newId: string, previousId?: string): void
+```
+
+<ParamField path="newId" type="string" required>
+  New user ID
+</ParamField>
+
+<ParamField path="previousId" type="string">
+  Previous user ID (defaults to current user ID)
+</ParamField>
+
+#### Example
+
+```typescript
+analytics.alias('user-123');
+```
+
+### reset
+
+Reset the analytics state, clearing user ID and event queue.
+
+```typescript
+analytics.reset(): void
+```
+
+#### Example
+
+```typescript
+// On user logout
+analytics.reset();
+```
+
+## Subscription Tracking
+
+### trackSubscriptionStarted
+
+Track when a subscription starts.
+
+```typescript
+analytics.trackSubscriptionStarted(properties: SubscriptionProperties): void
+```
+
+<ParamField path="properties" type="SubscriptionProperties" required>
+  Subscription properties
+</ParamField>
+
+#### Example
+
+```typescript
+analytics.trackSubscriptionStarted({
+  plan_name: 'Pro',
+  plan_tier: 'premium',
+  status: 'active',
+  mrr: 99,
+  billing_interval: 'month',
+  provider: 'stripe'
+});
+```
+
+### trackSubscriptionUpgraded
+
+Track when a subscription is upgraded.
+
+```typescript
+analytics.trackSubscriptionUpgraded(
+  properties: SubscriptionProperties & { previous_plan?: string }
+): void
+```
+
+### trackSubscriptionDowngraded
+
+Track when a subscription is downgraded.
+
+```typescript
+analytics.trackSubscriptionDowngraded(
+  properties: SubscriptionProperties & { previous_plan?: string }
+): void
+```
+
+### trackSubscriptionCanceled
+
+Track when a subscription is canceled.
+
+```typescript
+analytics.trackSubscriptionCanceled(
+  properties: SubscriptionProperties & { cancellation_reason?: string }
+): void
+```
+
+### trackSubscriptionPaused
+
+Track when a subscription is paused.
+
+```typescript
+analytics.trackSubscriptionPaused(properties: SubscriptionProperties): void
+```
+
+### trackSubscriptionReactivated
+
+Track when a subscription is reactivated.
+
+```typescript
+analytics.trackSubscriptionReactivated(properties: SubscriptionProperties): void
+```
+
+### trackTrialStarted
+
+Track when a trial starts.
+
+```typescript
+analytics.trackTrialStarted(properties: SubscriptionProperties): void
+```
+
+### trackTrialConverted
+
+Track when a trial converts to a paid subscription.
+
+```typescript
+analytics.trackTrialConverted(properties: SubscriptionProperties): void
+```
+
+### trackTrialExpired
+
+Track when a trial expires.
+
+```typescript
+analytics.trackTrialExpired(properties: SubscriptionProperties): void
+```
+
+### trackPaymentFailed
+
+Track when a payment fails.
+
+```typescript
+analytics.trackPaymentFailed(properties: PaymentEventProperties): void
+```
+
+### trackPaymentSucceeded
+
+Track when a payment succeeds.
+
+```typescript
+analytics.trackPaymentSucceeded(properties: PaymentEventProperties): void
+```
+
+### getSubscriptionData
+
+Get stored subscription data from localStorage.
+
+```typescript
+analytics.getSubscriptionData(): SubscriptionProperties | null
+```
+
+<ResponseField name="return" type="SubscriptionProperties | null">
+  Subscription data if available, null otherwise
+</ResponseField>
+
+### calculateChurnRisk
+
+Calculate churn risk based on user engagement and behavior.
+
+```typescript
+analytics.calculateChurnRisk(): ChurnRiskMetrics
+```
+
+<ResponseField name="return" type="ChurnRiskMetrics">
+  <Expandable title="properties">
+    <ResponseField name="risk_score" type="number">
+      Risk score from 0-100
+    </ResponseField>
+    
+    <ResponseField name="risk_category" type="'low' | 'medium' | 'high' | 'critical'">
+      Risk category
+    </ResponseField>
+    
+    <ResponseField name="factors" type="object">
+      Contributing factors to the risk score
+    </ResponseField>
+    
+    <ResponseField name="predicted_churn_date" type="string | undefined">
+      ISO date string of predicted churn (if high risk)
+    </ResponseField>
+    
+    <ResponseField name="intervention_recommended" type="boolean">
+      Whether intervention is recommended
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Funnel Tracking
+
+### startFunnel
+
+Start tracking a conversion funnel.
+
+```typescript
+analytics.startFunnel(funnelName: string, properties?: EventProperties): void
+```
+
+<ParamField path="funnelName" type="string" required>
+  Name of the funnel
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Additional properties
+</ParamField>
+
+#### Example
+
+```typescript
+analytics.startFunnel('checkout');
+```
+
+### advanceFunnel
+
+Advance to the next step in a funnel.
+
+```typescript
+analytics.advanceFunnel(
+  funnelName: string,
+  stepName: string,
+  properties?: EventProperties
+): void
+```
+
+<ParamField path="funnelName" type="string" required>
+  Name of the funnel
+</ParamField>
+
+<ParamField path="stepName" type="string" required>
+  Name of the current step
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Additional properties
+</ParamField>
+
+#### Example
+
+```typescript
+analytics.advanceFunnel('checkout', 'shipping_info');
+analytics.advanceFunnel('checkout', 'payment_info');
+```
+
+### completeFunnel
+
+Mark a funnel as completed.
+
+```typescript
+analytics.completeFunnel(funnelName: string, properties?: EventProperties): void
+```
+
+<ParamField path="funnelName" type="string" required>
+  Name of the funnel
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Additional properties
+</ParamField>
+
+#### Example
+
+```typescript
+analytics.completeFunnel('checkout', {
+  order_id: '12345',
+  total: 99.99
+});
+```
+
+### abandonFunnel
+
+Mark a funnel as abandoned.
+
+```typescript
+analytics.abandonFunnel(
+  funnelName: string,
+  reason?: string,
+  properties?: EventProperties
+): void
+```
+
+<ParamField path="funnelName" type="string" required>
+  Name of the funnel
+</ParamField>
+
+<ParamField path="reason" type="string">
+  Reason for abandonment
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Additional properties
+</ParamField>
+
+#### Example
+
+```typescript
+analytics.abandonFunnel('checkout', 'payment_failed');
+```
+
+### trackFunnelStep
+
+Track a specific funnel step.
+
+```typescript
+analytics.trackFunnelStep(
+  funnelName: string,
+  stepName: string,
+  stepIndex: number,
+  properties?: EventProperties
+): void
+```
+
+### getFunnelState
+
+Get the current state of a funnel.
+
+```typescript
+analytics.getFunnelState(funnelName: string): any
+```
+
+<ResponseField name="return" type="object | undefined">
+  <Expandable title="properties">
+    <ResponseField name="funnelName" type="string">
+      Name of the funnel
+    </ResponseField>
+    
+    <ResponseField name="currentStep" type="number">
+      Current step index
+    </ResponseField>
+    
+    <ResponseField name="startTime" type="number">
+      Timestamp when funnel started
+    </ResponseField>
+    
+    <ResponseField name="steps" type="string[]">
+      Array of completed step names
+    </ResponseField>
+    
+    <ResponseField name="isActive" type="boolean">
+      Whether funnel is currently active
+    </ResponseField>
+    
+    <ResponseField name="timeInFunnel" type="number">
+      Time spent in funnel (milliseconds)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Session & Engagement
+
+### getSessionData
+
+Get the current session data.
+
+```typescript
+analytics.getSessionData(): SessionData
+```
+
+<ResponseField name="return" type="SessionData">
+  <Expandable title="properties">
+    <ResponseField name="startTime" type="number">
+      Session start timestamp
+    </ResponseField>
+    
+    <ResponseField name="endTime" type="number | undefined">
+      Session end timestamp
+    </ResponseField>
+    
+    <ResponseField name="duration" type="number | undefined">
+      Session duration in milliseconds
+    </ResponseField>
+    
+    <ResponseField name="pageViews" type="number">
+      Number of page views
+    </ResponseField>
+    
+    <ResponseField name="clicks" type="number">
+      Number of clicks
+    </ResponseField>
+    
+    <ResponseField name="scrollDepth" type="number">
+      Current scroll depth percentage
+    </ResponseField>
+    
+    <ResponseField name="maxScrollDepth" type="number">
+      Maximum scroll depth reached
+    </ResponseField>
+    
+    <ResponseField name="isActive" type="boolean">
+      Whether session is active
+    </ResponseField>
+    
+    <ResponseField name="engagementScore" type="number">
+      Calculated engagement score (0-100)
+    </ResponseField>
+    
+    <ResponseField name="bounceLikelihood" type="number">
+      Bounce likelihood percentage (0-100)
+    </ResponseField>
+    
+    <ResponseField name="channel" type="string">
+      Traffic channel (direct, organic, paid, etc.)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### getActiveSession
+
+Get detailed session metrics with real-time calculations.
+
+```typescript
+analytics.getActiveSession(): SessionData
+```
+
+<ResponseField name="return" type="SessionData">
+  Same as getSessionData but with updated real-time metrics
+</ResponseField>
+
+### calculateEngagementScore
+
+Calculate the current engagement score based on user activity.
+
+```typescript
+analytics.calculateEngagementScore(): number
+```
+
+<ResponseField name="return" type="number">
+  Engagement score from 0-100
+</ResponseField>
+
+#### Example
+
+```typescript
+const score = analytics.calculateEngagementScore();
+if (score < 30) {
+  // Show engagement prompt
+}
+```
+
+## Feature & Error Tracking
+
+### trackFeatureUsage
+
+Track usage of a specific feature.
+
+```typescript
+analytics.trackFeatureUsage(featureName: string, properties?: EventProperties): void
+```
+
+<ParamField path="featureName" type="string" required>
+  Name of the feature
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Additional properties
+</ParamField>
+
+#### Example
+
+```typescript
+analytics.trackFeatureUsage('export_data', {
+  format: 'csv',
+  rows: 1000
+});
+```
+
+### trackCustomError
+
+Track a custom error.
+
+```typescript
+analytics.trackCustomError(
+  error: string | Error,
+  properties?: EventProperties
+): void
+```
+
+<ParamField path="error" type="string | Error" required>
+  Error message or Error object
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Additional properties
+</ParamField>
+
+#### Example
+
+```typescript
+try {
+  // some code
+} catch (error) {
+  analytics.trackCustomError(error, {
+    context: 'data_processing'
+  });
+}
+```
+
+### trackPerformance
+
+Track custom performance metrics.
+
+```typescript
+analytics.trackPerformance(performanceData: PerformanceData): void
+```
+
+<ParamField path="performanceData" type="PerformanceData" required>
+  Performance metrics object
+</ParamField>
+
+## Session Recording
+
+### startRecording
+
+Start session recording.
+
+```typescript
+analytics.startRecording(): void
+```
+
+#### Example
+
+```typescript
+analytics.startRecording();
+```
+
+### stopRecording
+
+Stop session recording.
+
+```typescript
+analytics.stopRecording(): void
+```
+
+### pauseRecording
+
+Pause session recording.
+
+```typescript
+analytics.pauseRecording(): void
+```
+
+### resumeRecording
+
+Resume session recording.
+
+```typescript
+analytics.resumeRecording(): void
+```
+
+### isRecordingActive
+
+Check if recording is currently active.
+
+```typescript
+analytics.isRecordingActive(): boolean
+```
+
+<ResponseField name="return" type="boolean">
+  True if recording is active, false otherwise
+</ResponseField>
+
+## User & Session IDs
+
+### setUserId
+
+Set the user ID.
+
+```typescript
+analytics.setUserId(userId: string): void
+```
+
+<ParamField path="userId" type="string" required>
+  User ID to set
+</ParamField>
+
+### getUserId
+
+Get the current user ID.
+
+```typescript
+analytics.getUserId(): string | null
+```
+
+<ResponseField name="return" type="string | null">
+  Current user ID or null if not set
+</ResponseField>
+
+### getAnonymousId
+
+Get the anonymous ID.
+
+```typescript
+analytics.getAnonymousId(): string
+```
+
+<ResponseField name="return" type="string">
+  Anonymous ID (generated automatically)
+</ResponseField>
+
+### getSessionId
+
+Get the current session ID.
+
+```typescript
+analytics.getSessionId(): string
+```
+
+<ResponseField name="return" type="string">
+  Current session ID
+</ResponseField>
+
+## Queue Management
+
+### flush
+
+Manually flush the event queue to send all pending events.
+
+```typescript
+analytics.flush(): Promise<void>
+```
+
+<ResponseField name="return" type="Promise<void>">
+  Promise that resolves when flush is complete
+</ResponseField>
+
+#### Example
+
+```typescript
+// Before page unload
+await analytics.flush();
+```
+
+### getQueueSize
+
+Get the current number of events in the queue.
+
+```typescript
+analytics.getQueueSize(): number
+```
+
+<ResponseField name="return" type="number">
+  Number of events in queue
+</ResponseField>
+
+### clearQueue
+
+Clear all events from the queue.
+
+```typescript
+analytics.clearQueue(): void
+```
+
+## Provider Management
+
+### addProvider
+
+Add a custom analytics provider.
+
+```typescript
+analytics.addProvider(provider: AnalyticsProvider): void
+```
+
+<ParamField path="provider" type="AnalyticsProvider" required>
+  <Expandable title="properties">
+    <ParamField path="name" type="string" required>
+      Provider name
+    </ParamField>
+    
+    <ParamField path="track" type="function" required>
+      Track function that receives events
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Example
+
+```typescript
+analytics.addProvider({
+  name: 'custom',
+  track: (event) => {
+    console.log('Custom tracking:', event);
+  }
+});
+```
+
+## Lifecycle
+
+### destroy
+
+Clean up and destroy the analytics instance.
+
+```typescript
+analytics.destroy(): void
+```
+
+#### Example
+
+```typescript
+// On app unmount
+analytics.destroy();
+```

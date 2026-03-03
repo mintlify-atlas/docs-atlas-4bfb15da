@@ -1,0 +1,387 @@
+---
+title: 'Hooks'
+description: 'React hooks for analytics tracking and monitoring'
+icon: 'hook'
+---
+
+## useMentiqAnalytics
+
+Core hook for accessing the analytics instance and tracking methods.
+
+### Returns
+
+<ResponseField name="track" type="(event: string, properties?: any) => void">
+  Track custom events
+</ResponseField>
+
+<ResponseField name="page" type="(properties?: any) => void">
+  Track page views
+</ResponseField>
+
+<ResponseField name="identify" type="(userId: string, properties?: any) => void">
+  Identify users
+</ResponseField>
+
+<ResponseField name="reset" type="() => void">
+  Reset user identity
+</ResponseField>
+
+<ResponseField name="flush" type="() => Promise<void>">
+  Flush pending events
+</ResponseField>
+
+<ResponseField name="trackCustomError" type="(error: string | Error, properties?: any) => void">
+  Track custom errors
+</ResponseField>
+
+<ResponseField name="analytics" type="AnalyticsInstance">
+  Raw analytics instance
+</ResponseField>
+
+### Usage
+
+<Tabs>
+  <Tab title="Basic Tracking">
+    ```tsx
+    import { useMentiqAnalytics } from '@mentiq/analytics-react';
+
+    function Button() {
+      const { track } = useMentiqAnalytics();
+
+      const handleClick = () => {
+        track('button_clicked', {
+          button_name: 'Subscribe',
+          location: 'header',
+        });
+      };
+
+      return <button onClick={handleClick}>Subscribe</button>;
+    }
+    ```
+  </Tab>
+  
+  <Tab title="User Identification">
+    ```tsx
+    import { useMentiqAnalytics } from '@mentiq/analytics-react';
+
+    function UserProfile({ user }) {
+      const { identify } = useMentiqAnalytics();
+
+      useEffect(() => {
+        identify(user.id, {
+          email: user.email,
+          name: user.name,
+          plan: user.subscription,
+        });
+      }, [user, identify]);
+
+      return <div>Welcome, {user.name}!</div>;
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Page Tracking">
+    ```tsx
+    import { useMentiqAnalytics } from '@mentiq/analytics-react';
+
+    function Dashboard() {
+      const { page } = useMentiqAnalytics();
+
+      useEffect(() => {
+        page({
+          title: 'Dashboard',
+          category: 'App',
+        });
+      }, [page]);
+
+      return <div>Dashboard Content</div>;
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## usePageTracking
+
+Automatically track page views when component mounts.
+
+### Parameters
+
+<ParamField path="properties" type="EventProperties">
+  Optional properties to include with the page view
+</ParamField>
+
+### Usage
+
+```tsx
+import { usePageTracking } from '@mentiq/analytics-react';
+
+function AboutPage() {
+  usePageTracking({
+    title: 'About Us',
+    category: 'Marketing',
+  });
+
+  return <div>About Us Content</div>;
+}
+```
+
+## useInteractionTracking
+
+Track user interactions like clicks, hovers, and views.
+
+### Returns
+
+<ResponseField name="trackClick" type="(element: string, properties?: EventProperties) => void">
+  Track element clicks
+</ResponseField>
+
+<ResponseField name="trackHover" type="(element: string, properties?: EventProperties) => void">
+  Track element hovers
+</ResponseField>
+
+<ResponseField name="trackView" type="(element: string, properties?: EventProperties) => void">
+  Track element views
+</ResponseField>
+
+### Usage
+
+```tsx
+import { useInteractionTracking } from '@mentiq/analytics-react';
+
+function ProductCard({ product }) {
+  const { trackClick, trackHover } = useInteractionTracking();
+
+  return (
+    <div
+      onMouseEnter={() => trackHover('product_card', { product_id: product.id })}
+      onClick={() => trackClick('product_card', { product_id: product.id })}
+    >
+      <h3>{product.name}</h3>
+      <p>{product.price}</p>
+    </div>
+  );
+}
+```
+
+## useElementTracking
+
+Track when an element becomes visible using Intersection Observer.
+
+### Parameters
+
+<ParamField path="elementRef" type="React.RefObject<HTMLElement>" required>
+  Reference to the element to track
+</ParamField>
+
+<ParamField path="event" type="string" default="element_viewed">
+  Event name to track
+</ParamField>
+
+<ParamField path="properties" type="EventProperties">
+  Properties to include with the event
+</ParamField>
+
+<ParamField path="options" type="object">
+  Tracking options
+  - `threshold`: Visibility threshold (0-1, default: 0.5)
+  - `delay`: Delay before tracking in ms (default: 1000)
+  - `once`: Track only once (default: true)
+</ParamField>
+
+### Usage
+
+```tsx
+import { useElementTracking } from '@mentiq/analytics-react';
+import { useRef } from 'react';
+
+function Hero() {
+  const heroRef = useRef<HTMLDivElement>(null);
+
+  useElementTracking(
+    heroRef,
+    'hero_viewed',
+    { section: 'homepage' },
+    { threshold: 0.8, delay: 2000 }
+  );
+
+  return <div ref={heroRef}>Hero Content</div>;
+}
+```
+
+## useSessionTracking
+
+Access current session data and metrics.
+
+### Returns
+
+<ResponseField name="sessionData" type="SessionData">
+  Complete session data object
+</ResponseField>
+
+<ResponseField name="sessionId" type="string">
+  Current session ID
+</ResponseField>
+
+<ResponseField name="isActive" type="boolean">
+  Whether session is currently active
+</ResponseField>
+
+<ResponseField name="duration" type="number">
+  Session duration in milliseconds
+</ResponseField>
+
+<ResponseField name="pageViews" type="number">
+  Number of page views in session
+</ResponseField>
+
+<ResponseField name="clicks" type="number">
+  Number of clicks in session
+</ResponseField>
+
+<ResponseField name="scrollDepth" type="number">
+  Maximum scroll depth percentage
+</ResponseField>
+
+### Usage
+
+```tsx
+import { useSessionTracking } from '@mentiq/analytics-react';
+
+function SessionDebugger() {
+  const { sessionId, duration, pageViews, clicks } = useSessionTracking();
+
+  return (
+    <div>
+      <p>Session: {sessionId}</p>
+      <p>Duration: {Math.round(duration / 1000)}s</p>
+      <p>Pages: {pageViews}</p>
+      <p>Clicks: {clicks}</p>
+    </div>
+  );
+}
+```
+
+## useErrorTracking
+
+Automatically track JavaScript errors and unhandled promise rejections.
+
+### Returns
+
+<ResponseField name="trackJavaScriptError" type="(error: Error, properties?: EventProperties) => void">
+  Manually track JavaScript errors
+</ResponseField>
+
+<ResponseField name="trackCustomError" type="(message: string, properties?: EventProperties) => void">
+  Track custom error messages
+</ResponseField>
+
+### Usage
+
+<Tabs>
+  <Tab title="Auto-Tracking">
+    ```tsx
+    import { useErrorTracking } from '@mentiq/analytics-react';
+
+    function App() {
+      // Automatically tracks all JS errors and unhandled rejections
+      useErrorTracking();
+
+      return <YourApp />;
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Manual Tracking">
+    ```tsx
+    import { useErrorTracking } from '@mentiq/analytics-react';
+
+    function DataFetcher() {
+      const { trackJavaScriptError, trackCustomError } = useErrorTracking();
+
+      const fetchData = async () => {
+        try {
+          const response = await fetch('/api/data');
+          if (!response.ok) {
+            trackCustomError('API request failed', {
+              status: response.status,
+              endpoint: '/api/data',
+            });
+          }
+        } catch (error) {
+          trackJavaScriptError(error as Error, {
+            context: 'data_fetch',
+          });
+        }
+      };
+
+      return <button onClick={fetchData}>Fetch Data</button>;
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## usePerformanceTracking
+
+Track performance metrics and custom performance measurements.
+
+### Returns
+
+<ResponseField name="measureCustomPerformance" type="(label: string) => { start: () => void; end: () => void }">
+  Create custom performance measurements
+</ResponseField>
+
+### Usage
+
+<Tabs>
+  <Tab title="Auto-Tracking">
+    ```tsx
+    import { usePerformanceTracking } from '@mentiq/analytics-react';
+
+    function App() {
+      // Automatically tracks page load performance
+      usePerformanceTracking();
+
+      return <YourApp />;
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Custom Measurements">
+    ```tsx
+    import { usePerformanceTracking } from '@mentiq/analytics-react';
+
+    function DataProcessor() {
+      const { measureCustomPerformance } = usePerformanceTracking();
+
+      const processData = () => {
+        const measurement = measureCustomPerformance('data_processing');
+        
+        measurement?.start();
+        // ... expensive operation
+        measurement?.end();
+      };
+
+      return <button onClick={processData}>Process</button>;
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  Automatically tracks:
+  - Load time
+  - DOM ready time
+  - First paint
+  - First contentful paint
+</Note>
+
+## useAnalytics
+
+Alias for `useMentiqAnalytics` for backward compatibility.
+
+```tsx
+import { useAnalytics } from '@mentiq/analytics-react';
+
+// Same as useMentiqAnalytics
+const { track, identify } = useAnalytics();
+```

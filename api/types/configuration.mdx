@@ -1,0 +1,157 @@
+---
+title: 'Configuration Types'
+description: 'Type definitions for configuring the MentiQ Analytics SDK'
+---
+
+## AnalyticsConfig
+
+The main configuration interface for initializing the MentiQ Analytics SDK.
+
+```typescript
+export interface AnalyticsConfig {
+  apiKey: string;
+  projectId: string;
+  endpoint?: string;
+  debug?: boolean;
+  userId?: string;
+  sessionTimeout?: number;
+  batchSize?: number;
+  flushInterval?: number;
+  enableAutoPageTracking?: boolean;
+  enablePerformanceTracking?: boolean;
+  enableHeatmapTracking?: boolean;
+  enableSessionRecording?: boolean;
+  enableErrorTracking?: boolean;
+  maxQueueSize?: number;
+  retryAttempts?: number;
+  retryDelay?: number;
+  enableABTesting?: boolean;
+  abTestConfig?: ABTestConfig;
+}
+```
+
+### Properties
+
+<ResponseField name="apiKey" type="string" required>
+  Your MentiQ Analytics API key used for authentication.
+</ResponseField>
+
+<ResponseField name="projectId" type="string" required>
+  The unique identifier for your project in MentiQ Analytics.
+</ResponseField>
+
+<ResponseField name="endpoint" type="string">
+  Custom API endpoint URL. Defaults to MentiQ's standard endpoint if not specified.
+</ResponseField>
+
+<ResponseField name="debug" type="boolean">
+  Enable debug mode for verbose logging. Useful for development and troubleshooting.
+</ResponseField>
+
+<ResponseField name="userId" type="string">
+  Initial user ID to associate with analytics events.
+</ResponseField>
+
+<ResponseField name="sessionTimeout" type="number">
+  Time in milliseconds before a session expires due to inactivity.
+</ResponseField>
+
+<ResponseField name="batchSize" type="number">
+  Number of events to batch before sending to the server.
+</ResponseField>
+
+<ResponseField name="flushInterval" type="number">
+  Interval in milliseconds for automatically flushing queued events.
+</ResponseField>
+
+<ResponseField name="enableAutoPageTracking" type="boolean">
+  Automatically track page views when enabled.
+</ResponseField>
+
+<ResponseField name="enablePerformanceTracking" type="boolean">
+  Enable automatic tracking of web performance metrics.
+</ResponseField>
+
+<ResponseField name="enableHeatmapTracking" type="boolean">
+  Enable heatmap data collection for click and scroll tracking.
+</ResponseField>
+
+<ResponseField name="enableSessionRecording" type="boolean">
+  Enable session recording functionality.
+</ResponseField>
+
+<ResponseField name="enableErrorTracking" type="boolean">
+  Automatically track JavaScript errors and unhandled promise rejections.
+</ResponseField>
+
+<ResponseField name="maxQueueSize" type="number">
+  Maximum number of events to queue before forcing a flush.
+</ResponseField>
+
+<ResponseField name="retryAttempts" type="number">
+  Number of retry attempts for failed event submissions.
+</ResponseField>
+
+<ResponseField name="retryDelay" type="number">
+  Delay in milliseconds between retry attempts.
+</ResponseField>
+
+<ResponseField name="enableABTesting" type="boolean">
+  Enable A/B testing functionality.
+</ResponseField>
+
+<ResponseField name="abTestConfig" type="ABTestConfig">
+  Configuration options for A/B testing features.
+</ResponseField>
+
+## ABTestConfig
+
+Configuration options for A/B testing functionality.
+
+```typescript
+export interface ABTestConfig {
+  enableABTesting?: boolean;
+  assignmentCacheTTL?: number;
+  autoTrackExposures?: boolean;
+}
+```
+
+### Properties
+
+<ResponseField name="enableABTesting" type="boolean">
+  Enable or disable A/B testing functionality.
+</ResponseField>
+
+<ResponseField name="assignmentCacheTTL" type="number">
+  Cache assignment for this many milliseconds. Default: 5 minutes (300000ms).
+</ResponseField>
+
+<ResponseField name="autoTrackExposures" type="boolean">
+  Automatically track when a user is exposed to a variant.
+</ResponseField>
+
+## AssignmentOptions
+
+Options for experiment assignment requests.
+
+```typescript
+export interface AssignmentOptions {
+  userId?: string;
+  anonymousId?: string;
+  forceRefresh?: boolean;
+}
+```
+
+### Properties
+
+<ResponseField name="userId" type="string">
+  User ID to use for assignment. Overrides the SDK's current user ID.
+</ResponseField>
+
+<ResponseField name="anonymousId" type="string">
+  Anonymous ID to use for assignment. Overrides the SDK's current anonymous ID.
+</ResponseField>
+
+<ResponseField name="forceRefresh" type="boolean">
+  Ignore cache and fetch a fresh assignment from the server.
+</ResponseField>

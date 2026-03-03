@@ -1,0 +1,299 @@
+---
+title: 'usePerformanceTracking'
+description: 'Track page load performance metrics and custom performance measurements'
+icon: 'gauge-high'
+---
+
+## Overview
+
+The `usePerformanceTracking` hook automatically tracks page load performance metrics (like load time, DOM ready, and paint metrics) and provides a method for measuring custom performance operations.
+
+## Usage
+
+```tsx
+import { usePerformanceTracking } from '@mentiq/analytics';
+
+function MyComponent() {
+  const { measureCustomPerformance } = usePerformanceTracking();
+
+  const handleHeavyOperation = () => {
+    const measure = measureCustomPerformance('data_processing');
+    
+    measure?.start();
+    
+    // Perform heavy operation
+    processLargeDataset();
+    
+    measure?.end(); // Automatically tracked
+  };
+
+  return <button onClick={handleHeavyOperation}>Process Data</button>;
+}
+```
+
+## Automatic Performance Tracking
+
+When mounted, `usePerformanceTracking` automatically tracks the following page load metrics:
+
+- **Load Time**: Total page load time
+- **DOM Ready**: Time until DOM content is loaded
+- **First Paint**: Time to first paint
+- **First Contentful Paint**: Time to first contentful paint
+
+These metrics are automatically sent as a `performance_metrics` event.
+
+## Returns
+
+<ResponseField name="measureCustomPerformance" type="function">
+  Create a performance measurement for custom operations
+
+  **Signature:** `(label: string) => { start: () => void; end: () => void } | undefined`
+
+  Returns an object with `start()` and `end()` methods, or `undefined` if the Performance API is not available.
+
+  ```tsx
+  const { measureCustomPerformance } = usePerformanceTracking();
+
+  const measure = measureCustomPerformance('api_request');
+  
+  measure?.start();
+  await fetchData();
+  measure?.end(); // Tracks event: "custom_performance" with duration
+  ```
+
+  **Tracked Event:**
+  - Event Name: `"custom_performance"`
+  - Properties: `{ [label]: duration_in_ms }`
+</ResponseField>
+
+## Type Definitions
+
+### PerformanceData
+
+```typescript
+interface PerformanceData {
+  loadTime?: number;
+  domReady?: number;
+  firstPaint?: number;
+  firstContentfulPaint?: number;
+  largestContentfulPaint?: number;
+  firstInputDelay?: number;
+  cumulativeLayoutShift?: number;
+  timeToInteractive?: number;
+}
+```
+
+## Examples
+
+### Track API Request Performance
+
+```tsx
+import { usePerformanceTracking } from '@mentiq/analytics';
+
+function DataLoader() {
+  const { measureCustomPerformance } = usePerformanceTracking();
+
+  const loadData = async () => {
+    const measure = measureCustomPerformance('fetch_user_data');
+    
+    measure?.start();
+    
+    try {
+      const response = await fetch('/api/users');
+      const data = await response.json();
+      return data;
+    } finally {
+      measure?.end();
+    }
+  };
+
+  return <button onClick={loadData}>Load Data</button>;
+}
+```
+
+### Track Component Render Time
+
+```tsx
+import { usePerformanceTracking } from '@mentiq/analytics';
+import { useEffect, useRef } from 'react';
+
+function ExpensiveComponent() {
+  const { measureCustomPerformance } = usePerformanceTracking();
+  const measureRef = useRef<ReturnType<typeof measureCustomPerformance>>(null);
+
+  useEffect(() => {
+    measureRef.current = measureCustomPerformance('expensive_component_render');
+    measureRef.current?.start();
+
+    return () => {
+      measureRef.current?.end();
+    };
+  }, [measureCustomPerformance]);
+
+  return (
+    <div>
+      {/* Complex rendering logic */}
+    </div>
+  );
+}
+```
+
+### Track Image Load Performance
+
+```tsx
+import { usePerformanceTracking } from '@mentiq/analytics';
+import { useEffect, useRef } from 'react';
+
+function ImageGallery({ images }) {
+  const { measureCustomPerformance } = usePerformanceTracking();
+
+  const trackImageLoad = (imageName: string) => {
+    const measure = measureCustomPerformance(`image_load_${imageName}`);
+    
+    return {
+      onLoadStart: () => measure?.start(),
+      onLoad: () => measure?.end()
+    };
+  };
+
+  return (
+    <div>
+      {images.map((img) => {
+        const tracker = trackImageLoad(img.name);
+        return (
+          <img
+            key={img.id}
+            src={img.url}
+            onLoadStart={tracker.onLoadStart}
+            onLoad={tracker.onLoad}
+            alt={img.name}
+          />
+        );
+      })}
+    </div>
+  );
+}
+```
+
+### Track Form Submission Performance
+
+```tsx
+import { usePerformanceTracking } from '@mentiq/analytics';
+import { useState } from 'react';
+
+function ContactForm() {
+  const { measureCustomPerformance } = usePerformanceTracking();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const measure = measureCustomPerformance('form_submission');
+    measure?.start();
+    
+    setIsSubmitting(true);
+    
+    try {
+      await submitForm(formData);
+    } finally {
+      measure?.end();
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      {/* Form fields */}
+      <button type="submit" disabled={isSubmitting}>
+        {isSubmitting ? 'Submitting...' : 'Submit'}
+      </button>
+    </form>
+  );
+}
+```
+
+### Track Search Performance
+
+```tsx
+import { usePerformanceTracking } from '@mentiq/analytics';
+import { useState, useCallback } from 'react';
+import { debounce } from 'lodash';
+
+function SearchBar() {
+  const { measureCustomPerformance } = usePerformanceTracking();
+  const [results, setResults] = useState([]);
+
+  const performSearch = useCallback(
+    debounce(async (query: string) => {
+      const measure = measureCustomPerformance('search_query');
+      measure?.start();
+
+      try {
+        const response = await fetch(`/api/search?q=${query}`);
+        const data = await response.json();
+        setResults(data);
+      } finally {
+        measure?.end();
+      }
+    }, 300),
+    [measureCustomPerformance]
+  );
+
+  return (
+    <div>
+      <input
+        type="search"
+        onChange={(e) => performSearch(e.target.value)}
+        placeholder="Search..."
+      />
+      {/* Render results */}
+    </div>
+  );
+}
+```
+
+## Automatic Page Load Metrics
+
+The following metrics are automatically tracked when the page loads:
+
+<ResponseField name="loadTime" type="number">
+  Total time from navigation start to load event end (in milliseconds)
+</ResponseField>
+
+<ResponseField name="domReady" type="number">
+  Time from navigation start to DOM content loaded (in milliseconds)
+</ResponseField>
+
+<ResponseField name="firstPaint" type="number">
+  Time to first paint (in milliseconds)
+</ResponseField>
+
+<ResponseField name="firstContentfulPaint" type="number">
+  Time to first contentful paint (in milliseconds)
+</ResponseField>
+
+## Browser Compatibility
+
+<Warning>
+  The Performance API is supported in all modern browsers but may not be available in older browsers or server-side rendering contexts. The hook gracefully handles these cases by returning `undefined` from `measureCustomPerformance`.
+</Warning>
+
+## Notes
+
+<Tip>
+  Use custom performance tracking to identify bottlenecks in your application. Track operations that might impact user experience, such as API calls, heavy computations, or large renders.
+</Tip>
+
+<Info>
+  Performance measurements are automatically cleaned up after being recorded to prevent memory leaks. Each measurement creates marks (`${label}-start` and `${label}-end`) that are cleared after the duration is calculated.
+</Info>
+
+<Note>
+  Automatic page load tracking only fires once when the page loads. If you navigate using a client-side router, page load metrics won't be tracked again unless you reload the page.
+</Note>
+
+## Related Hooks
+
+- [useAnalytics](/api/hooks/use-analytics) - Access core analytics methods
+- [useSessionTracking](/api/hooks/use-session-tracking) - Track session metrics that correlate with performance
+- [useErrorTracking](/api/hooks/use-error-tracking) - Track errors that might be related to performance issues

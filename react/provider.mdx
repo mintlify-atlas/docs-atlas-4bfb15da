@@ -1,0 +1,203 @@
+---
+title: 'Provider'
+description: 'Configure MentiQ Analytics in your React application'
+icon: 'brackets-curly'
+---
+
+## MentiqAnalyticsProvider
+
+The `MentiqAnalyticsProvider` is a React context provider that initializes and provides analytics functionality throughout your application. It features dynamic loading, server-side rendering support, and graceful error handling.
+
+### Features
+
+- Server-side rendering (SSR) support
+- Code splitting and lazy loading
+- Better bundle optimization
+- Graceful error handling
+- Loading and fallback states
+
+### Props
+
+<ParamField path="config" type="AnalyticsConfig" required>
+  Configuration object for the analytics instance
+  
+  ```typescript
+  {
+    apiKey: string;
+    endpoint?: string;
+    debug?: boolean;
+    batchSize?: number;
+    flushInterval?: number;
+  }
+  ```
+</ParamField>
+
+<ParamField path="children" type="ReactNode" required>
+  Child components that will have access to analytics
+</ParamField>
+
+<ParamField path="fallback" type="ReactNode">
+  Component to render if analytics fails to load (defaults to children)
+</ParamField>
+
+<ParamField path="loading" type="ReactNode">
+  Component to display while analytics is loading (defaults to children)
+</ParamField>
+
+### Basic Usage
+
+<Tabs>
+  <Tab title="App.tsx">
+    ```tsx
+    import { MentiqAnalyticsProvider } from '@mentiq/analytics-react';
+
+    function App() {
+      return (
+        <MentiqAnalyticsProvider
+          config={{
+            apiKey: 'your-api-key',
+            endpoint: 'https://api.mentiq.com',
+            debug: true,
+          }}
+        >
+          <YourApp />
+        </MentiqAnalyticsProvider>
+      );
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Next.js">
+    ```tsx
+    // app/layout.tsx
+    import { MentiqAnalyticsProvider } from '@mentiq/analytics-react';
+
+    export default function RootLayout({ children }) {
+      return (
+        <html lang="en">
+          <body>
+            <MentiqAnalyticsProvider
+              config={{
+                apiKey: process.env.NEXT_PUBLIC_MENTIQ_API_KEY!,
+              }}
+            >
+              {children}
+            </MentiqAnalyticsProvider>
+          </body>
+        </html>
+      );
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### With Loading State
+
+```tsx
+import { MentiqAnalyticsProvider } from '@mentiq/analytics-react';
+
+function App() {
+  return (
+    <MentiqAnalyticsProvider
+      config={{ apiKey: 'your-api-key' }}
+      loading={<div>Loading analytics...</div>}
+      fallback={<div>Analytics unavailable</div>}
+    >
+      <YourApp />
+    </MentiqAnalyticsProvider>
+  );
+}
+```
+
+## withMentiqAnalytics
+
+Higher-Order Component (HOC) for wrapping components with MentiQ analytics.
+
+### Signature
+
+```typescript
+function withMentiqAnalytics<P extends object>(
+  WrappedComponent: ComponentType<P>,
+  config: AnalyticsConfig
+): ComponentType<P>
+```
+
+### Usage
+
+```tsx
+import { withMentiqAnalytics } from '@mentiq/analytics-react';
+
+function MyComponent() {
+  return <div>My Component</div>;
+}
+
+export default withMentiqAnalytics(MyComponent, {
+  apiKey: 'your-api-key',
+});
+```
+
+## useLazyMentiqAnalytics
+
+Hook for lazy loading analytics on demand, useful for conditional analytics loading.
+
+### Returns
+
+<ResponseField name="analytics" type="AnalyticsInstance | null">
+  The analytics instance once loaded
+</ResponseField>
+
+<ResponseField name="loadAnalytics" type="() => Promise<void>">
+  Function to trigger analytics loading
+</ResponseField>
+
+<ResponseField name="isLoading" type="boolean">
+  Whether analytics is currently loading
+</ResponseField>
+
+<ResponseField name="error" type="Error | null">
+  Any error that occurred during loading
+</ResponseField>
+
+### Usage
+
+```tsx
+import { useLazyMentiqAnalytics } from '@mentiq/analytics-react';
+
+function ConsentBanner() {
+  const { analytics, loadAnalytics, isLoading } = useLazyMentiqAnalytics({
+    apiKey: 'your-api-key',
+  });
+
+  const handleAcceptCookies = async () => {
+    await loadAnalytics();
+    analytics?.track('cookies_accepted');
+  };
+
+  return (
+    <div>
+      <button onClick={handleAcceptCookies} disabled={isLoading}>
+        {isLoading ? 'Loading...' : 'Accept Cookies'}
+      </button>
+    </div>
+  );
+}
+```
+
+<Note>
+  The provider automatically cleans up analytics instances on unmount to prevent memory leaks.
+</Note>
+
+## Server-Side Rendering
+
+The provider automatically detects server-side environments and renders children without initializing analytics, ensuring compatibility with Next.js, Remix, and other SSR frameworks.
+
+```tsx
+// Works seamlessly with SSR - no additional configuration needed
+<MentiqAnalyticsProvider config={{ apiKey: 'your-api-key' }}>
+  <App />
+</MentiqAnalyticsProvider>
+```
+
+<Warning>
+  Analytics will only be loaded and tracked on the client side. Server-side renders will pass through without analytics functionality.
+</Warning>

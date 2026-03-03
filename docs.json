@@ -1,122 +1,129 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "MentiQ Analytics SDK",
+  "theme": "palm",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#6366f1",
+    "light": "#818cf8",
+    "dark": "#4f46e5"
   },
-  "favicon": "/favicon.svg",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/AslamSDM/mentiq-sdk"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/AslamSDM/mentiq-sdk"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "core/configuration",
+              "core/event-tracking",
+              "core/session-management",
+              "core/user-identification"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "React Integration",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "react/provider",
+              "react/hooks",
+              "react/components"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Features",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "features/heatmap-tracking",
+              "features/session-recording",
+              "features/performance-tracking",
+              "features/error-tracking",
+              "features/onboarding-tracking",
+              "features/ab-testing",
+              "features/subscription-tracking"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/nextjs-integration",
+              "guides/typescript",
+              "guides/event-batching",
+              "guides/privacy-compliance"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/basic-usage",
+              "examples/ecommerce",
+              "examples/saas-app",
+              "examples/content-tracking"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Core API",
             "pages": [
-              "api-reference/introduction"
+              "api/analytics-class",
+              "api/init-functions",
+              "api/session-recorder"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Hooks",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api/hooks/use-analytics",
+              "api/hooks/use-session-tracking",
+              "api/hooks/use-error-tracking",
+              "api/hooks/use-performance-tracking",
+              "api/hooks/use-onboarding-tracker",
+              "api/hooks/use-ab-testing"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "api/components/analytics-provider",
+              "api/components/track-view",
+              "api/components/track-click",
+              "api/components/heatmap-tracker",
+              "api/components/error-boundary",
+              "api/components/performance-monitor"
+            ]
+          },
+          {
+            "group": "Types",
+            "pages": [
+              "api/types/configuration",
+              "api/types/events",
+              "api/types/session",
+              "api/types/subscription"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

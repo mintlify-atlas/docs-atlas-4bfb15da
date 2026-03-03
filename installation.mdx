@@ -1,0 +1,132 @@
+---
+title: Installation
+description: Install the MentiQ Analytics SDK in your React or Next.js project
+---
+
+# Installation
+
+Get started with MentiQ Analytics SDK by installing it in your project.
+
+## Package managers
+
+Install the SDK using your preferred package manager:
+
+<CodeGroup>
+
+```bash npm
+npm install mentiq-sdk
+```
+
+```bash yarn
+yarn add mentiq-sdk
+```
+
+```bash pnpm
+pnpm add mentiq-sdk
+```
+
+</CodeGroup>
+
+## Peer dependencies
+
+The SDK requires React 16.8 or higher. If you're using React 16.x, make sure you have hooks support:
+
+```json package.json
+{
+  "dependencies": {
+    "react": ">=16.8.0",
+    "react-dom": ">=16.8.0"
+  }
+}
+```
+
+<Note>
+Most modern React applications already meet these requirements. React 17+ and React 18+ are fully supported.
+</Note>
+
+## Optional dependencies
+
+For advanced features, install these optional packages:
+
+### Session recording
+
+To enable session recording with replay capabilities, install rrweb:
+
+<CodeGroup>
+
+```bash npm
+npm install rrweb
+```
+
+```bash yarn
+yarn add rrweb
+```
+
+```bash pnpm
+pnpm add rrweb
+```
+
+</CodeGroup>
+
+Then enable it in your configuration:
+
+```tsx
+<MentiqAnalyticsProvider
+  config={{
+    apiKey: "your-api-key",
+    projectId: "your-project-id",
+    enableSessionRecording: true,
+  }}
+>
+  <App />
+</MentiqAnalyticsProvider>
+```
+
+<Warning>
+Session recording captures user interactions. Make sure to:
+- Add proper privacy notices to your users
+- Use CSS classes like `mentiq-block` and `mentiq-mask` to protect sensitive data
+- Review your local privacy laws and compliance requirements
+</Warning>
+
+## Verify installation
+
+After installation, verify the SDK is working by importing it:
+
+```tsx
+import { MentiqAnalyticsProvider, useMentiqAnalytics } from 'mentiq-sdk';
+
+console.log('MentiQ Analytics SDK installed successfully!');
+```
+
+If you see no errors, you're ready to move on to the quickstart guide.
+
+## TypeScript support
+
+MentiQ Analytics SDK includes TypeScript definitions out of the box. No additional `@types` packages are needed.
+
+```tsx
+import type {
+  AnalyticsConfig,
+  EventProperties,
+  SessionData,
+  PerformanceData,
+} from 'mentiq-sdk';
+
+const config: AnalyticsConfig = {
+  apiKey: 'your-api-key',
+  projectId: 'your-project-id',
+  enableHeatmapTracking: true,
+  batchSize: 20,
+};
+```
+
+## Next steps
+
+<Card
+  title="Quickstart guide"
+  icon="rocket"
+  href="/quickstart"
+>
+  Set up your first tracked event in under 5 minutes
+</Card>
