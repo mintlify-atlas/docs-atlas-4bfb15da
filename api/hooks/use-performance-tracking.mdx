@@ -11,7 +11,7 @@ The `usePerformanceTracking` hook automatically tracks page load performance met
 ## Usage
 
 ```tsx
-import { usePerformanceTracking } from '@mentiq/analytics';
+import { usePerformanceTracking } from 'mentiq-sdk';
 
 function MyComponent() {
   const { measureCustomPerformance } = usePerformanceTracking();
@@ -88,7 +88,7 @@ interface PerformanceData {
 ### Track API Request Performance
 
 ```tsx
-import { usePerformanceTracking } from '@mentiq/analytics';
+import { usePerformanceTracking } from 'mentiq-sdk';
 
 function DataLoader() {
   const { measureCustomPerformance } = usePerformanceTracking();
@@ -114,7 +114,7 @@ function DataLoader() {
 ### Track Component Render Time
 
 ```tsx
-import { usePerformanceTracking } from '@mentiq/analytics';
+import { usePerformanceTracking } from 'mentiq-sdk';
 import { useEffect, useRef } from 'react';
 
 function ExpensiveComponent() {
@@ -141,7 +141,7 @@ function ExpensiveComponent() {
 ### Track Image Load Performance
 
 ```tsx
-import { usePerformanceTracking } from '@mentiq/analytics';
+import { usePerformanceTracking } from 'mentiq-sdk';
 import { useEffect, useRef } from 'react';
 
 function ImageGallery({ images }) {
@@ -178,7 +178,7 @@ function ImageGallery({ images }) {
 ### Track Form Submission Performance
 
 ```tsx
-import { usePerformanceTracking } from '@mentiq/analytics';
+import { usePerformanceTracking } from 'mentiq-sdk';
 import { useState } from 'react';
 
 function ContactForm() {
@@ -215,7 +215,7 @@ function ContactForm() {
 ### Track Search Performance
 
 ```tsx
-import { usePerformanceTracking } from '@mentiq/analytics';
+import { usePerformanceTracking } from 'mentiq-sdk';
 import { useState, useCallback } from 'react';
 import { debounce } from 'lodash';
 

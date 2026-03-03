@@ -99,6 +99,7 @@
               "api/hooks/use-error-tracking",
               "api/hooks/use-performance-tracking",
               "api/hooks/use-onboarding-tracker",
+              "api/hooks/use-subscription-tracking",
               "api/hooks/use-ab-testing"
             ]
           },
@@ -108,9 +109,13 @@
               "api/components/analytics-provider",
               "api/components/track-view",
               "api/components/track-click",
+              "api/components/track-form",
+              "api/components/track-scroll",
+              "api/components/track-time",
               "api/components/heatmap-tracker",
               "api/components/error-boundary",
-              "api/components/performance-monitor"
+              "api/components/performance-monitor",
+              "api/components/session-monitor"
             ]
           },
           {

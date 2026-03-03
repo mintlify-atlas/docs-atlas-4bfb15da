@@ -1,0 +1,124 @@
+---
+title: 'TrackScroll'
+description: 'Component that tracks scroll depth milestones'
+---
+
+## Overview
+
+The `TrackScroll` component monitors page scroll depth and tracks when users reach specific percentage milestones. Perfect for understanding content engagement and reading behavior.
+
+## Props
+
+<ParamField path="children" type="ReactNode" required>
+  The content to render. The component tracks global page scroll, not scrolling within its children.
+</ParamField>
+
+<ParamField path="milestones" type="number[]" default={[25, 50, 75, 100]}>
+  Array of percentage milestones to track. Each milestone is tracked only once per session.
+</ParamField>
+
+## Usage
+
+### Basic Scroll Tracking
+
+```tsx
+import { TrackScroll } from 'mentiq-sdk';
+
+function App() {
+  return (
+    <TrackScroll>
+      <main>
+        <Hero />
+        <Features />
+        <Pricing />
+        <Footer />
+      </main>
+    </TrackScroll>
+  );
+}
+```
+
+### Custom Milestones
+
+```tsx
+// Track at 10%, 25%, 50%, 75%, 90%, and 100%
+<TrackScroll milestones={[10, 25, 50, 75, 90, 100]}>
+  <ArticleContent />
+</TrackScroll>
+```
+
+### Blog Post Engagement
+
+```tsx
+function BlogPost({ post }) {
+  return (
+    <TrackScroll milestones={[25, 50, 75, 100]}>
+      <article>
+        <h1>{post.title}</h1>
+        <div dangerouslySetInnerHTML={{ __html: post.content }} />
+      </article>
+    </TrackScroll>
+  );
+}
+```
+
+### Landing Page Analytics
+
+```tsx
+function LandingPage() {
+  return (
+    <TrackScroll milestones={[20, 40, 60, 80, 100]}>
+      <div>
+        <HeroSection />
+        <ProductDemo />
+        <Testimonials />
+        <CallToAction />
+      </div>
+    </TrackScroll>
+  );
+}
+```
+
+## Tracked Events
+
+### scroll_milestone
+
+Tracked when a user reaches a scroll depth milestone:
+
+```typescript
+{
+  milestone: number,           // The milestone percentage reached
+  scroll_percentage: number    // The actual scroll percentage (rounded)
+}
+```
+
+## Behavior
+
+- Tracks global window scroll, not container scroll
+- Each milestone is tracked only once per component instance
+- Uses passive scroll listeners for optimal performance
+- Automatically cleans up event listeners on unmount
+- Renders children as a React Fragment (no wrapper element)
+- Calculates scroll percentage based on total document height
+
+## Use Cases
+
+- Measure content engagement on long pages
+- Track blog post reading depth
+- Identify where users lose interest
+- Optimize content placement based on scroll data
+- A/B test content length and layout
+- Monitor landing page effectiveness
+- Trigger actions at specific scroll depths
+
+## Implementation Details
+
+The component calculates scroll percentage using:
+
+```typescript
+const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+const scrollPercentage = (scrollTop / scrollHeight) * 100;
+```
+
+Milestones are tracked in a Set to ensure each is only reported once during the component's lifetime.

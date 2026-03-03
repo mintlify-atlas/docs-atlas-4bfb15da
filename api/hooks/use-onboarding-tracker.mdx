@@ -11,8 +11,8 @@ The `useOnboardingTracker` hook creates an `OnboardingTracker` instance that hel
 ## Usage
 
 ```tsx
-import { useOnboardingTracker } from '@mentiq/analytics';
-import { useAnalytics } from '@mentiq/analytics';
+import { useOnboardingTracker } from 'mentiq-sdk';
+import { useAnalytics } from 'mentiq-sdk';
 
 function OnboardingFlow() {
   const { analytics } = useAnalytics();
@@ -243,8 +243,8 @@ interface OnboardingStep {
 ### Multi-Step Wizard
 
 ```tsx
-import { useOnboardingTracker } from '@mentiq/analytics';
-import { useAnalytics } from '@mentiq/analytics';
+import { useOnboardingTracker } from 'mentiq-sdk';
+import { useAnalytics } from 'mentiq-sdk';
 import { useState } from 'react';
 
 function OnboardingWizard() {
@@ -295,8 +295,8 @@ function OnboardingWizard() {
 ### Progress Bar Display
 
 ```tsx
-import { useOnboardingTracker } from '@mentiq/analytics';
-import { useAnalytics } from '@mentiq/analytics';
+import { useOnboardingTracker } from 'mentiq-sdk';
+import { useAnalytics } from 'mentiq-sdk';
 
 function OnboardingProgress() {
   const { analytics } = useAnalytics();
@@ -323,8 +323,8 @@ function OnboardingProgress() {
 ### Conditional Step Logic
 
 ```tsx
-import { useOnboardingTracker } from '@mentiq/analytics';
-import { useAnalytics } from '@mentiq/analytics';
+import { useOnboardingTracker } from 'mentiq-sdk';
+import { useAnalytics } from 'mentiq-sdk';
 
 function SmartOnboarding() {
   const { analytics } = useAnalytics();

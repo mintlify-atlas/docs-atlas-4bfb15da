@@ -43,7 +43,7 @@ Core hook for accessing the analytics instance and tracking methods.
 <Tabs>
   <Tab title="Basic Tracking">
     ```tsx
-    import { useMentiqAnalytics } from '@mentiq/analytics-react';
+    import { useMentiqAnalytics } from 'mentiq-sdk';
 
     function Button() {
       const { track } = useMentiqAnalytics();
@@ -62,7 +62,7 @@ Core hook for accessing the analytics instance and tracking methods.
   
   <Tab title="User Identification">
     ```tsx
-    import { useMentiqAnalytics } from '@mentiq/analytics-react';
+    import { useMentiqAnalytics } from 'mentiq-sdk';
 
     function UserProfile({ user }) {
       const { identify } = useMentiqAnalytics();
@@ -82,7 +82,7 @@ Core hook for accessing the analytics instance and tracking methods.
   
   <Tab title="Page Tracking">
     ```tsx
-    import { useMentiqAnalytics } from '@mentiq/analytics-react';
+    import { useMentiqAnalytics } from 'mentiq-sdk';
 
     function Dashboard() {
       const { page } = useMentiqAnalytics();
@@ -113,7 +113,7 @@ Automatically track page views when component mounts.
 ### Usage
 
 ```tsx
-import { usePageTracking } from '@mentiq/analytics-react';
+import { usePageTracking } from 'mentiq-sdk';
 
 function AboutPage() {
   usePageTracking({
@@ -146,7 +146,7 @@ Track user interactions like clicks, hovers, and views.
 ### Usage
 
 ```tsx
-import { useInteractionTracking } from '@mentiq/analytics-react';
+import { useInteractionTracking } from 'mentiq-sdk';
 
 function ProductCard({ product }) {
   const { trackClick, trackHover } = useInteractionTracking();
@@ -191,7 +191,7 @@ Track when an element becomes visible using Intersection Observer.
 ### Usage
 
 ```tsx
-import { useElementTracking } from '@mentiq/analytics-react';
+import { useElementTracking } from 'mentiq-sdk';
 import { useRef } from 'react';
 
 function Hero() {
@@ -245,7 +245,7 @@ Access current session data and metrics.
 ### Usage
 
 ```tsx
-import { useSessionTracking } from '@mentiq/analytics-react';
+import { useSessionTracking } from 'mentiq-sdk';
 
 function SessionDebugger() {
   const { sessionId, duration, pageViews, clicks } = useSessionTracking();
@@ -280,7 +280,7 @@ Automatically track JavaScript errors and unhandled promise rejections.
 <Tabs>
   <Tab title="Auto-Tracking">
     ```tsx
-    import { useErrorTracking } from '@mentiq/analytics-react';
+    import { useErrorTracking } from 'mentiq-sdk';
 
     function App() {
       // Automatically tracks all JS errors and unhandled rejections
@@ -293,7 +293,7 @@ Automatically track JavaScript errors and unhandled promise rejections.
   
   <Tab title="Manual Tracking">
     ```tsx
-    import { useErrorTracking } from '@mentiq/analytics-react';
+    import { useErrorTracking } from 'mentiq-sdk';
 
     function DataFetcher() {
       const { trackJavaScriptError, trackCustomError } = useErrorTracking();
@@ -335,7 +335,7 @@ Track performance metrics and custom performance measurements.
 <Tabs>
   <Tab title="Auto-Tracking">
     ```tsx
-    import { usePerformanceTracking } from '@mentiq/analytics-react';
+    import { usePerformanceTracking } from 'mentiq-sdk';
 
     function App() {
       // Automatically tracks page load performance
@@ -348,7 +348,7 @@ Track performance metrics and custom performance measurements.
   
   <Tab title="Custom Measurements">
     ```tsx
-    import { usePerformanceTracking } from '@mentiq/analytics-react';
+    import { usePerformanceTracking } from 'mentiq-sdk';
 
     function DataProcessor() {
       const { measureCustomPerformance } = usePerformanceTracking();
@@ -380,7 +380,7 @@ Track performance metrics and custom performance measurements.
 Alias for `useMentiqAnalytics` for backward compatibility.
 
 ```tsx
-import { useAnalytics } from '@mentiq/analytics-react';
+import { useAnalytics } from 'mentiq-sdk';
 
 // Same as useMentiqAnalytics
 const { track, identify } = useAnalytics();

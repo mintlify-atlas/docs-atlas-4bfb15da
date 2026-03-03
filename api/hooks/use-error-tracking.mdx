@@ -11,7 +11,7 @@ The `useErrorTracking` hook provides methods for tracking JavaScript errors and 
 ## Usage
 
 ```tsx
-import { useErrorTracking } from '@mentiq/analytics';
+import { useErrorTracking } from 'mentiq-sdk';
 
 function MyComponent() {
   const { trackJavaScriptError, trackCustomError } = useErrorTracking();
@@ -99,7 +99,7 @@ interface EventProperties {
 ### API Error Tracking
 
 ```tsx
-import { useErrorTracking } from '@mentiq/analytics';
+import { useErrorTracking } from 'mentiq-sdk';
 
 function DataFetcher() {
   const { trackCustomError } = useErrorTracking();
@@ -132,7 +132,7 @@ function DataFetcher() {
 ### Form Validation Errors
 
 ```tsx
-import { useErrorTracking } from '@mentiq/analytics';
+import { useErrorTracking } from 'mentiq-sdk';
 import { useState } from 'react';
 
 function SignupForm() {
@@ -171,7 +171,7 @@ function SignupForm() {
 
 ```tsx
 import { Component, ReactNode } from 'react';
-import { Analytics } from '@mentiq/analytics';
+import { Analytics } from 'mentiq-sdk';
 
 interface Props {
   children: ReactNode;
@@ -213,7 +213,7 @@ class ErrorBoundary extends Component<Props, State> {
 ### Tracking Third-Party Library Errors
 
 ```tsx
-import { useErrorTracking } from '@mentiq/analytics';
+import { useErrorTracking } from 'mentiq-sdk';
 import { useEffect } from 'react';
 
 function ChartComponent() {

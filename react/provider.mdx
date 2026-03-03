@@ -49,7 +49,7 @@ The `MentiqAnalyticsProvider` is a React context provider that initializes and p
 <Tabs>
   <Tab title="App.tsx">
     ```tsx
-    import { MentiqAnalyticsProvider } from '@mentiq/analytics-react';
+    import { MentiqAnalyticsProvider } from 'mentiq-sdk';
 
     function App() {
       return (
@@ -70,7 +70,7 @@ The `MentiqAnalyticsProvider` is a React context provider that initializes and p
   <Tab title="Next.js">
     ```tsx
     // app/layout.tsx
-    import { MentiqAnalyticsProvider } from '@mentiq/analytics-react';
+    import { MentiqAnalyticsProvider } from 'mentiq-sdk';
 
     export default function RootLayout({ children }) {
       return (
@@ -94,7 +94,7 @@ The `MentiqAnalyticsProvider` is a React context provider that initializes and p
 ### With Loading State
 
 ```tsx
-import { MentiqAnalyticsProvider } from '@mentiq/analytics-react';
+import { MentiqAnalyticsProvider } from 'mentiq-sdk';
 
 function App() {
   return (
@@ -125,7 +125,7 @@ function withMentiqAnalytics<P extends object>(
 ### Usage
 
 ```tsx
-import { withMentiqAnalytics } from '@mentiq/analytics-react';
+import { withMentiqAnalytics } from 'mentiq-sdk';
 
 function MyComponent() {
   return <div>My Component</div>;
@@ -161,7 +161,7 @@ Hook for lazy loading analytics on demand, useful for conditional analytics load
 ### Usage
 
 ```tsx
-import { useLazyMentiqAnalytics } from '@mentiq/analytics-react';
+import { useLazyMentiqAnalytics } from 'mentiq-sdk';
 
 function ConsentBanner() {
   const { analytics, loadAnalytics, isLoading } = useLazyMentiqAnalytics({

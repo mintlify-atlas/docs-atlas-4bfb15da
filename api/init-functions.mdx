@@ -58,7 +58,7 @@ init(config: AnalyticsConfig): Analytics
 #### Example
 
 ```typescript
-import { init } from '@mentiq/analytics';
+import { init } from 'mentiq-sdk';
 
 const analytics = init({
   apiKey: 'your-api-key',
@@ -83,7 +83,7 @@ getInstance(): Analytics | null
 #### Example
 
 ```typescript
-import { getInstance } from '@mentiq/analytics';
+import { getInstance } from 'mentiq-sdk';
 
 const analytics = getInstance();
 if (analytics) {
@@ -112,7 +112,7 @@ track(event: string, properties?: any): void
 #### Example
 
 ```typescript
-import { track } from '@mentiq/analytics';
+import { track } from 'mentiq-sdk';
 
 track('button_clicked', {
   button_id: 'signup',
@@ -139,7 +139,7 @@ page(properties?: any): void
 #### Example
 
 ```typescript
-import { page } from '@mentiq/analytics';
+import { page } from 'mentiq-sdk';
 
 page({
   name: 'Product Details',
@@ -167,7 +167,7 @@ identify(userId: string, traits?: any): void
 #### Example
 
 ```typescript
-import { identify } from '@mentiq/analytics';
+import { identify } from 'mentiq-sdk';
 
 identify('user-123', {
   email: 'user@example.com',
@@ -195,7 +195,7 @@ alias(newId: string, previousId?: string): void
 #### Example
 
 ```typescript
-import { alias } from '@mentiq/analytics';
+import { alias } from 'mentiq-sdk';
 
 alias('user-123');
 ```
@@ -211,7 +211,7 @@ reset(): void
 #### Example
 
 ```typescript
-import { reset } from '@mentiq/analytics';
+import { reset } from 'mentiq-sdk';
 
 // On user logout
 reset();
@@ -232,7 +232,7 @@ flush(): Promise<void>
 #### Example
 
 ```typescript
-import { flush } from '@mentiq/analytics';
+import { flush } from 'mentiq-sdk';
 
 // Before page unload
 await flush();
@@ -251,7 +251,7 @@ startRecording(): void
 #### Example
 
 ```typescript
-import { startRecording } from '@mentiq/analytics';
+import { startRecording } from 'mentiq-sdk';
 
 startRecording();
 ```
@@ -267,7 +267,7 @@ stopRecording(): void
 #### Example
 
 ```typescript
-import { stopRecording } from '@mentiq/analytics';
+import { stopRecording } from 'mentiq-sdk';
 
 stopRecording();
 ```
@@ -283,7 +283,7 @@ pauseRecording(): void
 #### Example
 
 ```typescript
-import { pauseRecording } from '@mentiq/analytics';
+import { pauseRecording } from 'mentiq-sdk';
 
 pauseRecording();
 ```
@@ -299,7 +299,7 @@ resumeRecording(): void
 #### Example
 
 ```typescript
-import { resumeRecording } from '@mentiq/analytics';
+import { resumeRecording } from 'mentiq-sdk';
 
 resumeRecording();
 ```
@@ -319,7 +319,7 @@ isRecordingActive(): boolean
 #### Example
 
 ```typescript
-import { isRecordingActive } from '@mentiq/analytics';
+import { isRecordingActive } from 'mentiq-sdk';
 
 if (isRecordingActive()) {
   console.log('Recording is active');
@@ -347,7 +347,7 @@ trackFeatureUsage(featureName: string, properties?: any): void
 #### Example
 
 ```typescript
-import { trackFeatureUsage } from '@mentiq/analytics';
+import { trackFeatureUsage } from 'mentiq-sdk';
 
 trackFeatureUsage('export_data', {
   format: 'csv',
@@ -376,7 +376,7 @@ startFunnel(funnelName: string, properties?: any): void
 #### Example
 
 ```typescript
-import { startFunnel } from '@mentiq/analytics';
+import { startFunnel } from 'mentiq-sdk';
 
 startFunnel('checkout');
 ```
@@ -404,7 +404,7 @@ advanceFunnel(funnelName: string, stepName: string, properties?: any): void
 #### Example
 
 ```typescript
-import { advanceFunnel } from '@mentiq/analytics';
+import { advanceFunnel } from 'mentiq-sdk';
 
 advanceFunnel('checkout', 'shipping_info');
 advanceFunnel('checkout', 'payment_info');
@@ -429,7 +429,7 @@ completeFunnel(funnelName: string, properties?: any): void
 #### Example
 
 ```typescript
-import { completeFunnel } from '@mentiq/analytics';
+import { completeFunnel } from 'mentiq-sdk';
 
 completeFunnel('checkout', {
   order_id: '12345',
@@ -460,7 +460,7 @@ abandonFunnel(funnelName: string, reason?: string, properties?: any): void
 #### Example
 
 ```typescript
-import { abandonFunnel } from '@mentiq/analytics';
+import { abandonFunnel } from 'mentiq-sdk';
 
 abandonFunnel('checkout', 'payment_failed');
 ```
@@ -527,7 +527,7 @@ getActiveSession(): any
 #### Example
 
 ```typescript
-import { getActiveSession } from '@mentiq/analytics';
+import { getActiveSession } from 'mentiq-sdk';
 
 const session = getActiveSession();
 console.log('Engagement score:', session.engagementScore);
@@ -548,7 +548,7 @@ calculateEngagementScore(): number
 #### Example
 
 ```typescript
-import { calculateEngagementScore } from '@mentiq/analytics';
+import { calculateEngagementScore } from 'mentiq-sdk';
 
 const score = calculateEngagementScore();
 if (score < 30) {
@@ -573,7 +573,7 @@ trackSubscriptionStarted(properties: any): void
 #### Example
 
 ```typescript
-import { trackSubscriptionStarted } from '@mentiq/analytics';
+import { trackSubscriptionStarted } from 'mentiq-sdk';
 
 trackSubscriptionStarted({
   plan_name: 'Pro',
@@ -689,7 +689,7 @@ calculateChurnRisk(): any
 #### Example
 
 ```typescript
-import { calculateChurnRisk } from '@mentiq/analytics';
+import { calculateChurnRisk } from 'mentiq-sdk';
 
 const risk = calculateChurnRisk();
 if (risk.risk_category === 'high') {
@@ -708,7 +708,7 @@ import {
   startFunnel,
   advanceFunnel,
   completeFunnel
-} from '@mentiq/analytics';
+} from 'mentiq-sdk';
 
 // Initialize once at app start
 init({

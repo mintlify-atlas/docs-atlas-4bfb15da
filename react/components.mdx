@@ -33,7 +33,7 @@ Automatically track when an element becomes visible in the viewport using Inters
 ### Usage
 
 ```tsx
-import { TrackView } from '@mentiq/analytics-react';
+import { TrackView } from 'mentiq-sdk';
 
 function ProductShowcase() {
   return (
@@ -77,7 +77,7 @@ Track click events on wrapped elements.
 ### Usage
 
 ```tsx
-import { TrackClick } from '@mentiq/analytics-react';
+import { TrackClick } from 'mentiq-sdk';
 
 function CallToAction() {
   return (
@@ -124,7 +124,7 @@ Track form submissions and field changes.
 <Tabs>
   <Tab title="Basic Form Tracking">
     ```tsx
-    import { TrackForm } from '@mentiq/analytics-react';
+    import { TrackForm } from 'mentiq-sdk';
 
     function ContactForm() {
       return (
@@ -141,7 +141,7 @@ Track form submissions and field changes.
   
   <Tab title="Track Field Changes">
     ```tsx
-    import { TrackForm } from '@mentiq/analytics-react';
+    import { TrackForm } from 'mentiq-sdk';
 
     function SignupForm() {
       return (
@@ -178,7 +178,7 @@ Track scroll depth milestones.
 ### Usage
 
 ```tsx
-import { TrackScroll } from '@mentiq/analytics-react';
+import { TrackScroll } from 'mentiq-sdk';
 
 function BlogPost() {
   return (
@@ -213,7 +213,7 @@ Track time spent on page at specific intervals.
 ### Usage
 
 ```tsx
-import { TrackTime } from '@mentiq/analytics-react';
+import { TrackTime } from 'mentiq-sdk';
 
 function VideoPage() {
   return (
@@ -255,7 +255,7 @@ Error boundary that automatically tracks React errors.
 ### Usage
 
 ```tsx
-import { AnalyticsErrorBoundary } from '@mentiq/analytics-react';
+import { AnalyticsErrorBoundary } from 'mentiq-sdk';
 
 function App() {
   return (
@@ -292,7 +292,7 @@ Monitor and track component render performance.
 ### Usage
 
 ```tsx
-import { PerformanceMonitor } from '@mentiq/analytics-react';
+import { PerformanceMonitor } from 'mentiq-sdk';
 
 function Dashboard() {
   return (
@@ -337,7 +337,7 @@ Track user interactions for heatmap visualization.
 ### Usage
 
 ```tsx
-import { HeatmapTracker } from '@mentiq/analytics-react';
+import { HeatmapTracker } from 'mentiq-sdk';
 
 function ProductPage() {
   return (
@@ -382,7 +382,7 @@ Monitor session activity and track inactivity periods.
 ### Usage
 
 ```tsx
-import { SessionMonitor } from '@mentiq/analytics-react';
+import { SessionMonitor } from 'mentiq-sdk';
 
 function App() {
   return (
@@ -415,7 +415,7 @@ function withTracking<P extends object>(
 <Tabs>
   <Tab title="Basic Usage">
     ```tsx
-    import { withTracking } from '@mentiq/analytics-react';
+    import { withTracking } from 'mentiq-sdk';
 
     function ProductCard({ product }) {
       return (
@@ -432,7 +432,7 @@ function withTracking<P extends object>(
   
   <Tab title="Track Props">
     ```tsx
-    import { withTracking } from '@mentiq/analytics-react';
+    import { withTracking } from 'mentiq-sdk';
 
     function UserProfile({ user }) {
       return <div>Profile for {user.name}</div>;

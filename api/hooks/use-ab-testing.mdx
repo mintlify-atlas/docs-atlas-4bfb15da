@@ -21,7 +21,7 @@ Get the assigned variant for a specific experiment.
 ### Usage
 
 ```tsx
-import { useExperiment } from '@mentiq/analytics';
+import { useExperiment } from 'mentiq-sdk';
 
 function PricingPage() {
   const { variantKey, trackConversion, loading } = useExperiment('pricing_test');
@@ -112,7 +112,7 @@ Check if a specific variant is enabled for an experiment.
 ### Usage
 
 ```tsx
-import { useVariant } from '@mentiq/analytics';
+import { useVariant } from 'mentiq-sdk';
 
 function FeatureFlag() {
   const { isEnabled, loading } = useVariant('new_feature_test', 'variant_new');
@@ -163,7 +163,7 @@ Get a specific value based on the assigned variant.
 ### Usage
 
 ```tsx
-import { useVariantValue } from '@mentiq/analytics';
+import { useVariantValue } from 'mentiq-sdk';
 
 function PricingComponent() {
   const { value, loading } = useVariantValue(
@@ -224,7 +224,7 @@ Get all active experiment assignments for the current user.
 ### Usage
 
 ```tsx
-import { useActiveExperiments } from '@mentiq/analytics';
+import { useActiveExperiments } from 'mentiq-sdk';
 
 function ExperimentDebugger() {
   const { activeVariants, loading, count } = useActiveExperiments();
@@ -275,7 +275,7 @@ Track conversion events for experiments.
 ### Usage
 
 ```tsx
-import { useConversionTracking } from '@mentiq/analytics';
+import { useConversionTracking } from 'mentiq-sdk';
 
 function CheckoutFlow() {
   const { trackConversion } = useConversionTracking();
@@ -359,7 +359,7 @@ interface AssignmentOptions {
 ### Feature Flag
 
 ```tsx
-import { useVariant } from '@mentiq/analytics';
+import { useVariant } from 'mentiq-sdk';
 
 function App() {
   const { isEnabled } = useVariant('new_dashboard', 'enabled');
@@ -375,8 +375,8 @@ function App() {
 ### Price Testing
 
 ```tsx
-import { useVariantValue } from '@mentiq/analytics';
-import { useExperiment } from '@mentiq/analytics';
+import { useVariantValue } from 'mentiq-sdk';
+import { useExperiment } from 'mentiq-sdk';
 
 function PricingPage() {
   const { value: price } = useVariantValue(
@@ -403,7 +403,7 @@ function PricingPage() {
 ### UI Variant Testing
 
 ```tsx
-import { useExperiment } from '@mentiq/analytics';
+import { useExperiment } from 'mentiq-sdk';
 
 function CallToAction() {
   const { variantKey, trackConversion } = useExperiment('cta_button_test');
