@@ -1,0 +1,166 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "MentiQ Analytics SDK",
+  "projectDescription": "A powerful analytics SDK for React and Next.js with heatmap tracking, session monitoring, performance analytics, and session recording.",
+  "theme": "palm",
+  "primaryColor": "#6366f1",
+  "lightColor": "#818cf8",
+  "darkColor": "#4f46e5",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "core/configuration",
+              "core/event-tracking",
+              "core/session-management",
+              "core/user-identification"
+            ]
+          },
+          {
+            "group": "React Integration",
+            "pages": [
+              "react/provider",
+              "react/hooks",
+              "react/components"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/heatmap-tracking",
+              "features/session-recording",
+              "features/performance-tracking",
+              "features/error-tracking",
+              "features/onboarding-tracking",
+              "features/ab-testing",
+              "features/subscription-tracking"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/nextjs-integration",
+              "guides/typescript",
+              "guides/event-batching",
+              "guides/privacy-compliance"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/basic-usage",
+              "examples/ecommerce",
+              "examples/saas-app",
+              "examples/content-tracking"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core API",
+            "pages": [
+              "api/analytics-class",
+              "api/init-functions",
+              "api/session-recorder"
+            ]
+          },
+          {
+            "group": "Hooks",
+            "pages": [
+              "api/hooks/use-analytics",
+              "api/hooks/use-session-tracking",
+              "api/hooks/use-error-tracking",
+              "api/hooks/use-performance-tracking",
+              "api/hooks/use-onboarding-tracker",
+              "api/hooks/use-ab-testing"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "api/components/analytics-provider",
+              "api/components/track-view",
+              "api/components/track-click",
+              "api/components/heatmap-tracker",
+              "api/components/error-boundary",
+              "api/components/performance-monitor"
+            ]
+          },
+          {
+            "group": "Types",
+            "pages": [
+              "api/types/configuration",
+              "api/types/events",
+              "api/types/session",
+              "api/types/subscription"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Event tracking with custom properties and batching",
+    "Session recording and replay with rrweb integration",
+    "Heatmap tracking for clicks, hovers, and scrolls",
+    "Session monitoring with engagement metrics",
+    "Performance tracking including Core Web Vitals",
+    "Automatic and manual error tracking",
+    "Onboarding flow tracking and funnel analysis",
+    "A/B testing with variant management",
+    "Subscription lifecycle and payment tracking",
+    "React hooks and components for easy integration",
+    "Next.js optimized with SSR support",
+    "TypeScript support with full type safety"
+  ],
+  "publicApiSurface": [
+    "Analytics",
+    "init()",
+    "track()",
+    "page()",
+    "identify()",
+    "alias()",
+    "reset()",
+    "flush()",
+    "MentiqAnalyticsProvider",
+    "useMentiqAnalytics()",
+    "useAnalytics()",
+    "useSessionTracking()",
+    "useErrorTracking()",
+    "usePerformanceTracking()",
+    "useOnboardingTracker()",
+    "useABTest()",
+    "TrackView",
+    "TrackClick",
+    "HeatmapTracker",
+    "AnalyticsErrorBoundary",
+    "PerformanceMonitor",
+    "TrackForm",
+    "SessionRecorder",
+    "OnboardingTracker",
+    "startRecording()",
+    "stopRecording()",
+    "pauseRecording()",
+    "resumeRecording()",
+    "trackFeatureUsage()",
+    "trackFunnelStep()",
+    "trackSubscriptionStarted()",
+    "trackSubscriptionCanceled()",
+    "calculateChurnRisk()"
+  ]
+}
